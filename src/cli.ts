@@ -121,7 +121,12 @@ async function supervise(runDir: string): Promise<number> {
 
 /** Finds out now, not at 04:00, that a program is missing or signed out. */
 async function preflight(config: Config, isSample: boolean): Promise<string[]> {
-  const programs = [["git", "--version"], ["tirion", "--version"], ...(isSample ? [] : [["gh", "auth", "status"]])];
+  const programs = [
+    ["git", "config", "user.name"],
+    ["git", "config", "user.email"],
+    ["tirion", "--version"],
+    ...(isSample ? [] : [["gh", "auth", "status"]]),
+  ];
   const problems: string[] = [];
   for (const argv of programs) {
     const result = await runProcess(argv, { cwd: process.cwd(), timeoutMs: 60_000 });

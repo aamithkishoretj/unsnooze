@@ -18,7 +18,7 @@
       "repo": "aamithkishoretj/uptime-kuma",
       "baseBranch": "master",
       "sonarProject": "aamithkishoretj_uptime-kuma",
-      "node": "~/.unsnooze/tools/node-26/node.exe",
+      "node": "work/node-26/node.exe",
       "install": ["npm", "ci", "--no-audit", "--no-fund"],
       "lockfile": "package-lock.json",
       "env": { "TEST_BACKEND": "1" },

@@ -55,7 +55,7 @@ function expandHome(path: string): string {
   return path === "~" || path.startsWith("~/") ? join(homedir(), path.slice(1)) : path;
 }
 
-function readTarget(value: unknown, index: number): TargetConfig {
+function readTarget(value: unknown, index: number, baseDir: string): TargetConfig {
   const at = `targets[${index}]`;
   if (!isObject(value)) return fail(`${at} must be an object`);
   for (const key of ["repo", "baseBranch", "sonarProject", "lockfile"]) {
@@ -70,7 +70,7 @@ function readTarget(value: unknown, index: number): TargetConfig {
   }
   const target = value as unknown as TargetConfig;
   assertOwnedRepo(target.repo);
-  return target.node === undefined ? target : { ...target, node: expandHome(target.node) };
+  return target.node === undefined ? target : { ...target, node: resolve(baseDir, expandHome(target.node)) };
 }
 
 export function parseConfig(text: string, baseDir: string): Config {
@@ -81,7 +81,7 @@ export function parseConfig(text: string, baseDir: string): Config {
   if (typeof hours !== "number" || !(hours > 0 && hours <= 24)) return fail("hours must be between 0 and 24");
   const maxAlarms = value.maxAlarms;
   if (maxAlarms !== undefined && (!Number.isInteger(maxAlarms) || (maxAlarms as number) < 1)) return fail("maxAlarms must be a whole number");
-  const targets = value.targets.map(readTarget);
+  const targets = value.targets.map((target, index) => readTarget(target, index, baseDir));
   if (new Set(targets.map((target) => target.repo)).size !== targets.length) return fail("a repo is listed twice");
   const folder = (key: string, fallback: string): string =>
     resolve(baseDir, expandHome(typeof value[key] === "string" ? value[key] : fallback));
