@@ -67,6 +67,12 @@ Each run has a folder, `runs/<run-id>/`:
 
 The logs and reports of real runs are meant to be committed. `state.json` and sample runs are ignored by git.
 
+## Runs so far
+
+| Run | What it was | Result |
+|---|---|---|
+| [20261223-014917](runs/20261223-014917/morning-report.md) | **A rehearsal, not a full night:** 22 minutes, limited to 6 of Excalidraw's 126 alarms, with the process killed once on purpose | 2 suppressions replaced by proper types, 4 left snoozed, no bugs fixed |
+
 ## When things go wrong
 
 - **Crash, kill or power cut:** run the same command again. Progress is saved after every step, so it resumes at the step it was on, repeats no finished step and opens no second pull request. A crashed worker is restarted by itself, up to five times.
