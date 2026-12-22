@@ -1,5 +1,5 @@
 import { appendFileSync, mkdirSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 
 export type Role = "Clerk" | "Listener" | "Triage" | "Fixer" | "Doorman" | "Morning caller" | "Night shift";
 
@@ -28,6 +28,8 @@ export class NightLog {
 
   handoff(from: Role, to: Role, message: string): void {
     this.#write(`${from} -> ${to}: ${message}`);
+    const record = { at: new Date().toISOString(), from, to, message };
+    appendFileSync(join(dirname(this.path), "handoffs.jsonl"), `${JSON.stringify(record)}\n`, "utf8");
   }
 
   #write(text: string): void {

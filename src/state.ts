@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { writeFileAtomic } from "./atomic-file.ts";
+import type { CheckName } from "./checks.ts";
 import type { AlarmKind } from "./scanner.ts";
 import type { LimitKind } from "./tirion.ts";
 
@@ -32,8 +33,12 @@ export interface Alarm {
   complaint?: string;
   /** Why it was left, or why triage chose to fix it. */
   reason?: string;
+  /** Other source files triage lets the fix touch. */
+  files?: string[];
   /** Real fix attempts. Usage limits and provider failures never add to it. */
   attempts: number;
+  /** Times Tirion or its provider did not work on this alarm. */
+  outages?: number;
   commit?: string;
   /** How a fix was proven, in the doorman's words. */
   proof?: string;
@@ -57,6 +62,14 @@ export interface GateReading {
   readonly detail: string;
 }
 
+/** The fixer's finished work, kept as a git tree so a crash cannot lose or change it before the doorman rules. */
+export interface Candidate {
+  readonly kind: "removal" | "fix";
+  readonly alarms: readonly number[];
+  readonly head: string;
+  readonly tree: string;
+}
+
 /** Saved before a commit is made, so a resumed run can tell whether that commit happened. */
 export interface CommitIntent {
   readonly parent: string;
@@ -76,23 +89,33 @@ export interface TargetState {
   pushedSha?: string;
   scanned: boolean;
   alarms: Alarm[];
+  /** Checks already run on untouched code. */
+  baseline: CheckName[];
   /** Checks that already failed on untouched code, with what they said. */
-  brokenChecks: Record<string, string>;
+  brokenChecks: Partial<Record<CheckName, string>>;
+  /** Test files that already failed on untouched code, even when run alone. */
+  knownFailures: string[];
+  /** The untouched test run failed without any file failing. */
+  noisyTests: boolean;
   baselineDone: boolean;
   /** Mismatched batches so far for the current batch. Two of them split it into single removals. */
   batchMisses: number;
   singleRemovals: number[];
+  candidate?: Candidate;
   commitIntent?: CommitIntent;
   rejections: Rejection[];
   pullRequest?: PullRequest;
   gate?: GateReading;
+  /** True once the pull request was taken out of draft. */
+  markedReady?: boolean;
   /** Anything a person has to look at. */
   problems: string[];
 }
 
 export interface LimitWait {
   readonly at: string;
-  readonly limit: LimitKind;
+  /** "provider" when Tirion or its provider did not work, which is not a usage limit. */
+  readonly limit: LimitKind | "provider";
   readonly message: string;
   readonly retryAt: string;
   endedAt?: string;
@@ -114,6 +137,8 @@ export interface RunState {
   /** The step in progress, or null between steps. */
   step: string | null;
   savedAt: string;
+  /** The target the current round works on. */
+  currentRepo?: string;
   targets: TargetState[];
   limits: LimitWait[];
   interruptions: Interruption[];
@@ -138,7 +163,10 @@ export function newTarget(repo: string, runId: string): TargetState {
     status: "waiting",
     scanned: false,
     alarms: [],
+    baseline: [],
     brokenChecks: {},
+    knownFailures: [],
+    noisyTests: false,
     baselineDone: false,
     batchMisses: 0,
     singleRemovals: [],
