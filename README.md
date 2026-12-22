@@ -63,10 +63,13 @@ Each run has a folder, `runs/<run-id>/`:
 | `state.json` | The saved progress |
 | `morning-report.html`, `morning-report.md` | The wake-up call |
 
+The logs and reports of real runs are meant to be committed. `state.json` and sample runs are ignored by git.
+
 ## When things go wrong
 
 - **Crash, kill or power cut:** run the same command again. Progress is saved after every step, so it resumes at the step it was on, repeats no finished step and opens no second pull request. A crashed worker is restarted by itself, up to five times.
 - **Claude plan limit:** it is logged and saved, work that needs no model goes on, and Tirion is tried again after the reset, or every 30 minutes when no reset time is given. A limit never counts as a failed fix.
+- **No SonarQube analysis:** the night does not wait for it. The pull request stays a draft and the report says so under "Needs you".
 - **Two at once:** a second unsnooze exits at once.
 
 ## Good to know

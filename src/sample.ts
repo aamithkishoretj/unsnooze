@@ -77,5 +77,5 @@ export function sampleGitHub(): GitHub {
 export const sampleSonar: Sonar = {
   issues: () => Promise.resolve([]),
   gate: (_project, _pullRequest, commit) =>
-    Promise.resolve({ at: new Date().toISOString(), commit, status: "passed", detail: "played by a stand-in for the sample" }),
+    Promise.resolve({ at: new Date().toISOString(), commit, status: "not-analyzed", detail: "SonarQube has not analyzed this: the sample never leaves this computer" }),
 };

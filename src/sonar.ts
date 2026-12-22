@@ -51,7 +51,12 @@ export class PublicSonar implements Sonar {
       status: result,
       detail,
     });
-    if (found === undefined) return reading("unknown", "SonarQube Cloud has not analysed this pull request yet");
+    if (found === undefined) {
+      const history = (await this.#get("/api/project_analyses/search", { project, ps: "1" })) as { paging?: { total?: number } };
+      return history.paging?.total === 0
+        ? reading("not-analyzed", "SonarQube has not analyzed this: the project has no analysis at all")
+        : reading("unknown", "SonarQube has not analyzed this pull request yet");
+    }
     if (found.commit?.sha !== commit) return reading("unknown", "the newest commit has not been analysed yet");
     if (status === "OK") return reading("passed", "quality gate passed");
     if (status === "ERROR") return reading("failed", "quality gate failed");

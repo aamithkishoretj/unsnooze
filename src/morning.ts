@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import { writeFileAtomic } from "./atomic-file.ts";
+import { hideHome } from "./log.ts";
 import { openAlarms } from "./night.ts";
 import { inline } from "./report.ts";
 import type { Alarm, RunState, RunStore, TargetState } from "./state.ts";
@@ -82,8 +83,12 @@ function needsYou(state: RunState, target: TargetState): Item[] {
         ? "The quality gate passed. Review this pull request and merge it if you agree"
         : current?.status === "failed"
           ? "The quality gate failed. Do not merge this one yet; see what SonarQube found"
-          : `The quality gate has no result for the last commit (${gate?.detail ?? "it was never read"}). Do not merge until it passes`;
-    items.push({ text: `${text}: ${target.repo} #${pullRequest.number}`, href: pullRequest.url });
+          : `SonarQube has not analyzed this, so the quality gate has not passed. It stays a draft. Do not merge until it passes`;
+    items.push({
+      text: `${text}: ${target.repo} #${pullRequest.number}`,
+      href: pullRequest.url,
+      ...(current?.status === "passed" || current?.status === "failed" ? {} : { notes: [`Last answer: ${gate?.detail ?? "the gate was never read"}`] }),
+    });
   }
   if (target.headSha !== undefined && target.headSha !== target.baseSha && target.headSha !== target.pushedSha) {
     items.push({ text: `${target.repo} has commits that never reached GitHub. They are on the local branch ${target.branch}` });
@@ -273,7 +278,7 @@ ${sections.join("\n")}
 export function writeMorningReport(store: Pick<RunStore, "dir" | "state">): string {
   const morning = composeMorning(store.state);
   const path = join(store.dir, "morning-report.html");
-  writeFileAtomic(join(store.dir, "morning-report.md"), toMarkdown(morning));
-  writeFileAtomic(path, toHtml(morning));
+  writeFileAtomic(join(store.dir, "morning-report.md"), hideHome(toMarkdown(morning)));
+  writeFileAtomic(path, hideHome(toHtml(morning)));
   return path;
 }

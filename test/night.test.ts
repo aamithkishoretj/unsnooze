@@ -10,7 +10,8 @@ import type { GitHub } from "../src/github.ts";
 import { NightLog } from "../src/log.ts";
 import { Night, type CheckRunner, type Tools } from "../src/night.ts";
 import { scanSource, withoutSuppressions } from "../src/scanner.ts";
-import { newRun, RunStore, type RunState } from "../src/state.ts";
+import { composeMorning, toMarkdown } from "../src/morning.ts";
+import { newRun, RunStore, type GateReading, type RunState } from "../src/state.ts";
 import type { TirionOutcome, TirionRequest } from "../src/tirion.ts";
 import { Crew, workTheNight } from "../src/workflow.ts";
 import { WorktreePool } from "../src/worktrees.ts";
@@ -113,6 +114,8 @@ class World {
   readonly created: string[] = [];
   readonly pushed: string[] = [];
   readonly asked: string[] = [];
+  readonly madeReady: number[] = [];
+  gate: GateReading["status"] = "passed";
   clock = START.getTime();
   tirion: (request: TirionRequest) => TirionOutcome = obedientTirion;
 
@@ -128,7 +131,7 @@ class World {
       find: () => Promise.resolve(this.created.length > 0 ? { number: 1, url: "https://example.invalid/pull/1" } : undefined),
       createDraft: (request) => Promise.resolve(void this.created.push(request.branch)),
       updateBody: () => Promise.resolve(),
-      markReady: () => Promise.resolve(),
+      markReady: (_repo, number) => Promise.resolve(void this.madeReady.push(number)),
     };
     return {
       tirion: (request) => {
@@ -138,7 +141,7 @@ class World {
       github,
       sonar: {
         issues: () => Promise.resolve([]),
-        gate: (_project, _number, commit) => Promise.resolve({ at: "", commit, status: "passed", detail: "passed" }),
+        gate: (_project, _number, commit) => Promise.resolve({ at: "", commit, status: this.gate, detail: this.gate }),
       },
       pool: (target) => new WorktreePool(this.config.workDir, target, origin),
       checks: (_target, slot) => fakeChecks(join(this.config.workDir, "targets", "aamithkishoretj__sample", slot)),
@@ -266,6 +269,24 @@ test("a usage limit is waited out and never counts as an attempt", async () => {
   assert.deepEqual(state.limits.map((limit) => limit.limit), ["billed_past_plan", "five_hour", "billed_past_plan"]);
   assert.ok(state.limits.every((limit) => limit.endedAt !== undefined));
   assert.ok(world.clock >= START.getTime() + 2 * 60 * 60_000, "it waited 30, 60 and 30 minutes");
+});
+
+test("without a SonarQube analysis the night ends, and the pull request stays a draft", async () => {
+  const passed = new World("gate-passed");
+  assert.equal(await passed.process(), "done");
+  assert.deepEqual(passed.madeReady, [1]);
+
+  for (const [status, waited] of [["not-analyzed", 0], ["unknown", 15 * 60_000]] as const) {
+    const world = new World(`gate-${status}`);
+    world.gate = status;
+    assert.equal(await world.process(), "done");
+    assertGoodNight(world, status);
+    assert.deepEqual(world.madeReady, [], `${status}: still a draft`);
+    assert.equal(world.clock - START.getTime(), waited, `${status}: time spent waiting`);
+    const morning = composeMorning(world.state());
+    assert.match(morning.sections.at(-1)?.items[0]?.text ?? "", /^SonarQube has not analyzed this/);
+    assert.doesNotMatch(toMarkdown(morning), /gate passed\./);
+  }
 });
 
 test("a sloppy batch is split after two mismatches, and bad fixes stop after two attempts", async () => {

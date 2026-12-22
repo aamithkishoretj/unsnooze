@@ -58,7 +58,8 @@ export interface PullRequest {
 export interface GateReading {
   readonly at: string;
   readonly commit: string;
-  readonly status: "passed" | "failed" | "unknown";
+  /** "not-analyzed": SonarQube has never analysed the project, so waiting for a result is pointless. */
+  readonly status: "passed" | "failed" | "unknown" | "not-analyzed";
   readonly detail: string;
 }
 

@@ -49,6 +49,18 @@ test("the gate only counts for the exact commit", async () => {
   assert.equal((await sonar.gate("p", 9, "new")).status, "unknown");
 });
 
+test("a project SonarQube never analyzed is told apart from a slow analysis", async () => {
+  const answer = (total: number): PublicSonar =>
+    new PublicSonar((url) => {
+      const body = url.includes("project_analyses") ? { paging: { total } } : { pullRequests: [] };
+      return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(body) });
+    });
+  const never = await answer(0).gate("p", 1, "new");
+  assert.equal(never.status, "not-analyzed");
+  assert.match(never.detail, /SonarQube has not analyzed this/);
+  assert.equal((await answer(3).gate("p", 1, "new")).status, "unknown");
+});
+
 test("open issues are read for one file, without a token", async () => {
   let url = "";
   const sonar = new PublicSonar((address) => {

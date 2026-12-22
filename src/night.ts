@@ -683,7 +683,7 @@ export class Night {
   async #readGate(target: TargetState): Promise<boolean> {
     const { pullRequest, pushedSha } = target;
     if (pullRequest === undefined || pushedSha === undefined) return false;
-    if (target.gate?.commit === pushedSha && target.gate.status !== "unknown") return false;
+    if (target.gate?.commit === pushedSha && (target.gate.status === "passed" || target.gate.status === "failed")) return false;
     try {
       target.gate = await this.#tools.sonar.gate(this.#configOf(target).sonarProject, pullRequest.number, pushedSha);
     } catch (error) {

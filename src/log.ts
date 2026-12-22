@@ -1,7 +1,14 @@
 import { appendFileSync, mkdirSync } from "node:fs";
+import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 
 export type Role = "Clerk" | "Listener" | "Triage" | "Fixer" | "Doorman" | "Morning caller" | "Night shift";
+
+/** Logs and reports are committed, so the home folder and the user name in it become "~". */
+export function hideHome(text: string, home: string = homedir()): string {
+  const forms = [home, home.replaceAll("\\", "/"), home.replaceAll("\\", "\\\\")];
+  return forms.reduce((result, form) => result.replaceAll(form, "~"), text);
+}
 
 /** Local time with its offset, so the log reads naturally and is never ambiguous. */
 export function localTimestamp(now: Date): string {
@@ -28,13 +35,13 @@ export class NightLog {
 
   handoff(from: Role, to: Role, message: string): void {
     this.#write(`${from} -> ${to}: ${message}`);
-    const record = { at: new Date().toISOString(), from, to, message };
+    const record = { at: new Date().toISOString(), from, to, message: hideHome(message) };
     appendFileSync(join(dirname(this.path), "handoffs.jsonl"), `${JSON.stringify(record)}\n`, "utf8");
   }
 
   #write(text: string): void {
     // One entry is one line, whatever a tool printed.
-    const line = `${localTimestamp(new Date())}  ${text.replace(/\s*[\r\n]+\s*/g, " | ")}`;
+    const line = `${localTimestamp(new Date())}  ${hideHome(text).replace(/\s*[\r\n]+\s*/g, " | ")}`;
     appendFileSync(this.path, `${line}\n`, "utf8");
     this.#echo(line);
   }

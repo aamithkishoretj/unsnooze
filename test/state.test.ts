@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test, type TestContext } from "node:test";
 import { AlreadyRunningError, takeLock } from "../src/lock.ts";
-import { localTimestamp, NightLog } from "../src/log.ts";
+import { hideHome, localTimestamp, NightLog } from "../src/log.ts";
 import { newRun, RunStore } from "../src/state.ts";
 
 function tempDir(t: TestContext): string {
@@ -46,6 +46,11 @@ test("log entries are single timestamped lines", (t) => {
   assert.equal(rest, "");
   const now = new Date(2026, 11, 23, 4, 0, 0);
   assert.equal(new Date(localTimestamp(now)).getTime(), now.getTime());
+});
+
+test("the home folder never reaches a log or report", () => {
+  const home = "C:\\Users\\ada";
+  assert.equal(hideHome("at C:\\Users\\ada\\x, C:/Users/ada/x and C:\\\\Users\\\\ada\\\\x", home), "at ~\\x, ~/x and ~\\\\x");
 });
 
 test("a second instance is refused until the first lets go", async (t) => {
