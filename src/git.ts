@@ -1,6 +1,7 @@
+import { execFile } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { runProcess } from "./process.ts";
+import { runProcess, subprocessEnv } from "./process.ts";
 
 const GIT_ENV = {
   // Nobody is awake to answer a prompt.
@@ -15,8 +16,23 @@ export class GitError extends Error {
   override readonly name = "GitError";
 }
 
+/** Commands that talk to a server can hang, so they run under the supervisor that kills whole process trees. */
+const REMOTE = new Set(["clone", "fetch", "push"]);
+
+function localGit(cwd: string, args: readonly string[], timeoutMs: number): Promise<string> {
+  const [program = "git", ...fixed] = GIT;
+  const options = { cwd, timeout: timeoutMs, env: subprocessEnv(GIT_ENV), maxBuffer: 256 * 1024 * 1024, windowsHide: true };
+  return new Promise((resolve, reject) => {
+    execFile(program, [...fixed, ...args], options, (error, stdout, stderr) => {
+      if (error === null) resolve(stdout);
+      else reject(new GitError(`git ${args[0] ?? ""} failed: ${stderr.trim() || error.message}`));
+    });
+  });
+}
+
 /** Runs git and returns stdout. Anything but exit code 0 is an error. */
 export async function git(cwd: string, args: readonly string[], timeoutMs = 120_000): Promise<string> {
+  if (!REMOTE.has(args[0] ?? "")) return localGit(cwd, args, timeoutMs);
   const result = await runProcess([...GIT, ...args], { cwd, timeoutMs, env: GIT_ENV });
   if (result.code !== 0) {
     const why = result.startError ?? (result.timedOut ? "timed out" : result.stderr.trim() || `exit code ${String(result.code)}`);

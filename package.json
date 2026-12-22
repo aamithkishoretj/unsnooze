@@ -9,7 +9,7 @@
     "node": ">=22.18.0"
   },
   "scripts": {
-    "unsnooze": "node src/cli.ts",
+    "unsnooze": "node --env-file-if-exists=.env src/cli.ts",
     "lint": "eslint --max-warnings=0 .",
     "typecheck": "tsc",
     "test": "node --test \"test/**/*.test.ts\"",
