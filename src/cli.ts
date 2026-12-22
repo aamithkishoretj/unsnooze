@@ -139,7 +139,8 @@ async function preflight(config: Config, isSample: boolean): Promise<string[]> {
 }
 
 async function run(config: Config, startNew: boolean): Promise<number> {
-  const lock = await takeLock(config.workDir);
+  // One lock for everything this user runs, the sample included.
+  const lock = await takeLock();
   try {
     const unfinished = startNew ? undefined : RunStore.unfinished(config.runsDir);
     if (unfinished !== undefined) return await supervise(unfinished.dir);
