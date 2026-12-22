@@ -67,7 +67,9 @@ export class GhCli implements GitHub {
   }
 
   async updateBody(repo: string, number: number, body: string): Promise<void> {
-    await this.#gh(["pr", "edit", String(number), "--repo", assertOwnedRepo(repo).fullName, "--body-file", "-"], body);
+    // Not "gh pr edit": it also reads classic project boards, and fails where GitHub has retired them.
+    const path = `repos/${assertOwnedRepo(repo).fullName}/pulls/${number}`;
+    await this.#gh(["api", "--method", "PATCH", path, "--field", "body=@-", "--silent"], body);
   }
 
   async markReady(repo: string, number: number): Promise<void> {
