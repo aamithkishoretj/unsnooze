@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { composeMorning, toHtml, toMarkdown } from "../src/morning.ts";
+import { pullRequestBody } from "../src/report.ts";
 import { newRun, type Alarm, type RunState } from "../src/state.ts";
 
 function alarm(n: number, status: Alarm["status"], extra: Partial<Alarm> = {}): Alarm {
@@ -18,8 +19,9 @@ function night(): RunState {
     alarm(1, "removed"),
     alarm(2, "removed"),
     alarm(3, "fixed", { reason: "wrong type", proof: "x.test.ts fails on the old code" }),
-    alarm(4, "left", { reason: "<script>alert(1)</script>" }),
+    alarm(4, "left", { reason: "<script>alert(1)</script> is deliberate. A second sentence." }),
     alarm(5, "pending"),
+    alarm(6, "fixed", { reason: "A cast in `app-jotai.ts` solves it with no run-time change; I have not run the type checker on this.", proof: "types or comments only: the compiled code is unchanged, and all checks pass" }),
   ];
   target.rejections = [{ at: state.startedAt, alarms: [3], reasons: ["no test fails on the old code"] }];
   target.pullRequest = { number: 7, url: "https://github.com/aamithkishoretj/excalidraw/pull/7" };
@@ -35,7 +37,8 @@ test("every count in the report matches saved state", () => {
   const counts = Object.fromEntries(morning.sections.map((section) => [section.title, section.count]));
   assert.deepEqual(counts, {
     "Silent alarms switched off": 2,
-    "Real ones fixed, with proof": 1,
+    "Bugs fixed": 1,
+    "Suppressions replaced by proper types": 1,
     "Turned away by the doorman": 1,
     "Left snoozed": 1,
     "Never finished": 1,
@@ -43,8 +46,9 @@ test("every count in the report matches saved state", () => {
     "Usage-limit waits": 1,
     "Needs you": 2,
   });
+  assert.equal(morning.sections[0]?.title, "Needs you");
   assert.equal(morning.clock, "10:04");
-  assert.match(morning.summary, /6 h 4 min\. 5 alarms found: 2 switched off, 1 fixed, 1 left snoozed, 1 not finished/);
+  assert.match(morning.summary, /6 h 4 min\. 6 alarms found: 2 switched off, 1 bug fixed, 1 replaced by proper types, 1 left snoozed, 1 not finished/);
 });
 
 test("both formats are honest about the gate and safe to open", () => {
@@ -58,6 +62,16 @@ test("both formats are honest about the gate and safe to open", () => {
     assert.doesNotMatch(text, /(?<!\\)<script/);
   }
   assert.doesNotMatch(html, /<link|<img|src=/);
+});
+
+test("reasons are one sentence, without a model's remarks on checks it skipped", () => {
+  const markdown = toMarkdown(composeMorning(night()));
+  assert.match(markdown, /solves it with no run-time change\./);
+  assert.doesNotMatch(markdown, /I have not run|second sentence/i);
+  assert.match(markdown, /Not a bug: the compiled code is unchanged/);
+  const body = pullRequestBody(night().targets[0] ?? assert.fail(), "r");
+  assert.match(body, /## Bugs fixed \(1\)[\s\S]*## Suppressions replaced by proper types \(1\)/);
+  assert.doesNotMatch(body, /I have not run/);
 });
 
 test("a gate result for an older commit is not reported as a pass", () => {

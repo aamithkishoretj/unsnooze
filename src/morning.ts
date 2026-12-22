@@ -2,7 +2,7 @@ import { join } from "node:path";
 import { writeFileAtomic } from "./atomic-file.ts";
 import { hideHome } from "./log.ts";
 import { openAlarms } from "./night.ts";
-import { inline } from "./report.ts";
+import { inline, isBugFix, isTypeFix, shortReason } from "./report.ts";
 import type { Alarm, RunState, RunStore, TargetState } from "./state.ts";
 
 /**
@@ -62,7 +62,7 @@ function each(state: RunState, pick: (target: TargetState) => readonly Item[]): 
 function byReason(target: TargetState, alarms: readonly Alarm[]): Item[] {
   const groups = new Map<string, Alarm[]>();
   for (const alarm of alarms) {
-    const reason = alarm.reason ?? "no reason was saved";
+    const reason = shortReason(alarm.reason ?? "no reason was saved");
     groups.set(reason, [...(groups.get(reason) ?? []), alarm]);
   }
   return [...groups]
@@ -104,9 +104,11 @@ export function composeMorning(state: RunState): Morning {
   const all = state.targets.flatMap((target) => target.alarms);
   const withStatus = (status: Alarm["status"]): number => all.filter((alarm) => alarm.status === status).length;
   const removed = withStatus("removed");
-  const fixed = withStatus("fixed");
+  const bugs = all.filter(isBugFix).length;
+  const types = all.filter(isTypeFix).length;
   const left = withStatus("left");
-  const open = all.length - removed - fixed - left;
+  const open = all.length - removed - bugs - types - left;
+  const duty = state.duty ?? [];
   const end = state.finishedAt ?? state.savedAt;
   const waits = state.limits.filter((limit) => limit.limit !== "provider");
   const outages = state.limits.filter((limit) => limit.limit === "provider");
@@ -115,7 +117,7 @@ export function composeMorning(state: RunState): Morning {
   const greeting =
     state.finishedAt === undefined
       ? "The night shift stopped before the end. This is what it had saved."
-      : removed + fixed === 0
+      : removed + bugs + types === 0
         ? "Good morning. Nobody switched anything off, but everybody was very busy."
         : "Good morning. Some of these alarms had been ringing for nobody.";
   const sections: Section[] = [
@@ -126,13 +128,22 @@ export function composeMorning(state: RunState): Morning {
       items: each(state, (target) => target.alarms.filter((alarm) => alarm.status === "removed").map((alarm) => where(target, alarm))),
     },
     {
-      title: "Real ones fixed, with proof",
-      count: fixed,
-      empty: "None. No fix got past the doorman tonight.",
+      title: "Bugs fixed",
+      count: bugs,
+      empty: "None. Nobody caught a real burglar tonight.",
       items: each(state, (target) =>
-        target.alarms
-          .filter((alarm) => alarm.status === "fixed")
-          .map((alarm) => ({ ...where(target, alarm), notes: [alarm.reason ?? "", `Proof: ${alarm.proof ?? "none was saved"}`].filter(Boolean) })),
+        target.alarms.filter(isBugFix).map((alarm) => ({ ...where(target, alarm), notes: [shortReason(alarm.reason ?? ""), `Proof: ${alarm.proof ?? ""}`].filter(Boolean) })),
+      ),
+    },
+    {
+      title: "Suppressions replaced by proper types",
+      count: types,
+      empty: "None.",
+      items: each(state, (target) =>
+        target.alarms.filter(isTypeFix).map((alarm) => ({
+          ...where(target, alarm),
+          notes: [shortReason(alarm.reason ?? ""), "Not a bug: the compiled code is unchanged. The repo's working checks pass without the suppression."].filter(Boolean),
+        })),
       ),
     },
     {
@@ -142,7 +153,7 @@ export function composeMorning(state: RunState): Morning {
       items: each(state, (target) =>
         target.rejections.map((rejection) => ({
           text: `${time(rejection.at)} ${target.repo.split("/")[1] ?? target.repo}, alarm ${rejection.alarms.join(", ")}`,
-          notes: rejection.reasons,
+          notes: rejection.reasons.map(shortReason),
         })),
       ),
     },
@@ -181,6 +192,16 @@ export function composeMorning(state: RunState): Morning {
         notes: [limit.message],
       })),
     },
+    ...(duty.length === 0
+      ? []
+      : [
+          {
+            title: "Duty rounds after the work was done",
+            count: duty.length,
+            empty: "",
+            items: [{ text: "One look at SonarQube and at failed calls every 15 minutes", notes: duty.map((round) => `${time(round.at)} ${round.found}`) }],
+          },
+        ]),
     ...(outages.length === 0
       ? []
       : [
@@ -196,11 +217,11 @@ export function composeMorning(state: RunState): Morning {
   if (state.finishedAt === undefined) {
     requests.unshift({ text: `The run stopped at "${state.step ?? "between steps"}". Start unsnooze again to resume it` });
   }
-  sections.push({ title: "Needs you", count: requests.length, empty: "Nothing. Go back to sleep.", items: requests });
+  sections.unshift({ title: "Needs you", count: requests.length, empty: "Nothing. Go back to sleep.", items: requests });
   return {
     clock: time(end),
     greeting,
-    summary: `Run ${state.runId}, ${duration(state.startedAt, end)}. ${plural(all.length, "alarm")} found: ${removed} switched off, ${fixed} fixed, ${left} left snoozed, ${open} not finished.`,
+    summary: `Run ${state.runId}, ${duration(state.startedAt, end)}. ${plural(all.length, "alarm")} found: ${removed} switched off, ${plural(bugs, "bug")} fixed, ${types} replaced by proper types, ${left} left snoozed, ${open} not finished.`,
     sections,
   };
 }
