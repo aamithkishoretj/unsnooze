@@ -3,9 +3,18 @@ import type { GateReading } from "./state.ts";
 const HOST = "https://sonarcloud.io";
 const TIMEOUT_MS = 20_000;
 
+export interface NewIssue {
+  readonly key: string;
+  readonly file: string;
+  readonly line: number;
+  readonly message: string;
+}
+
 export interface Sonar {
   /** Open issues in one file, as short lines. */
   issues(project: string, file: string): Promise<string[]>;
+  /** Open issues SonarQube raised on a pull request. */
+  newIssues(project: string, pullRequest: number): Promise<NewIssue[]>;
   /** The quality gate of a pull request, but only when it was computed for exactly this commit. */
   gate(project: string, pullRequest: number, commit: string): Promise<GateReading>;
 }
@@ -36,6 +45,20 @@ export class PublicSonar implements Sonar {
     })) as { issues?: { line?: number; rule?: string; severity?: string; message?: string }[] };
     return (body.issues ?? []).map(
       (issue) => `line ${issue.line ?? "?"}: ${issue.message ?? ""} (${issue.rule ?? "?"}, ${issue.severity ?? "?"})`,
+    );
+  }
+
+  async newIssues(project: string, pullRequest: number): Promise<NewIssue[]> {
+    const body = (await this.#get("/api/issues/search", {
+      componentKeys: project,
+      pullRequest: String(pullRequest),
+      resolved: "false",
+      ps: "100",
+    })) as { issues?: { key?: string; component?: string; line?: number; rule?: string; message?: string }[] };
+    return (body.issues ?? []).flatMap(({ key, component, line, rule, message }) =>
+      key === undefined || component === undefined || line === undefined
+        ? []
+        : [{ key, file: component.slice(component.indexOf(":") + 1), line, message: `${message ?? ""} (${rule ?? "?"})` }],
     );
   }
 

@@ -2,13 +2,14 @@ import { globSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { resolveCommand, type TargetConfig } from "./config.ts";
 import { runProcess, type RunResult } from "./process.ts";
-import type { AlarmKind } from "./scanner.ts";
+import type { AnyKind } from "./state.ts";
 import type { ProcessRunner } from "./tirion.ts";
 
 export type CheckName = "lint" | "types" | "tests";
 
 /** The check that can hear each kind of alarm. SonarQube's own findings have no local check. */
-export const CHECK_FOR: Readonly<Record<AlarmKind, CheckName | undefined>> = {
+export const CHECK_FOR: Readonly<Record<AnyKind, CheckName | undefined>> = {
+  "sonar-issue": undefined,
   "eslint-disable": "lint",
   "ts-ignore": "types",
   "ts-expect-error": "types",

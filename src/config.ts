@@ -36,6 +36,8 @@ export interface Config {
   readonly runsDir: string;
   /** Try at most this many alarms per target. Left out for a real night. */
   readonly maxAlarms?: number;
+  /** Keep watching the pull requests until the hours are over, even when every alarm has its answer. */
+  readonly stayOnDuty: boolean;
   readonly targets: readonly TargetConfig[];
 }
 
@@ -89,6 +91,7 @@ export function parseConfig(text: string, baseDir: string): Config {
     hours,
     workDir: folder("workDir", "~/.unsnooze"),
     runsDir: folder("runsDir", "runs"),
+    stayOnDuty: value.stayOnDuty !== false,
     ...(maxAlarms === undefined ? {} : { maxAlarms: maxAlarms as number }),
     targets,
   };

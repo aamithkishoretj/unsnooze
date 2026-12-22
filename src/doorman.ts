@@ -39,8 +39,8 @@ export function judgeRemovals(changes: readonly FileChange[], expected: Readonly
 export interface FixUnderReview {
   readonly changes: readonly FileChange[];
   readonly alarmFile: string;
-  /** The suppression as located in the alarm's file before the fix. */
-  readonly target: Suppression;
+  /** The suppression as located in the alarm's file before the fix. A SonarQube issue has none. */
+  readonly target: Suppression | undefined;
   /** Other source files triage said the fix may touch. */
   readonly allowedFiles: readonly string[];
 }
@@ -164,7 +164,7 @@ function compiled(source: string, path: string): string {
 
 function judgeTestFile(path: string, clean: string, after: string, fix: FixUnderReview): string[] {
   const holdsAlarm = path === fix.alarmFile;
-  const mayEdit = holdsAlarm && fix.target.kind !== "skipped-test";
+  const mayEdit = holdsAlarm && fix.target?.kind !== "skipped-test";
   if (!mayEdit) {
     const intact = onlyAdds(clean, after) && minus(testBodies(clean, path), testBodies(after, path)).length === 0;
     return intact ? [] : [`changes existing tests in ${path}`];
@@ -203,7 +203,7 @@ export function judgeFix(fix: FixUnderReview): FixReading {
     }
     (isTest ? testFiles : sourceFiles).push(path);
 
-    const clean = holdsAlarm ? withoutSuppressions(before ?? "", [fix.target]) : (before ?? "");
+    const clean = holdsAlarm && fix.target !== undefined ? withoutSuppressions(before ?? "", [fix.target]) : (before ?? "");
     const wanted = scanSource(clean, path).map(keyOf);
     const present = scanSource(after, path).map(keyOf);
     for (const extra of minus(present, wanted)) reasons.push(`adds or keeps a suppression in ${path}: ${extra}`);
@@ -219,7 +219,7 @@ export function judgeFix(fix: FixUnderReview): FixReading {
     }
   }
 
-  if (fix.target.kind === "skipped-test" && !needsProof) {
+  if (fix.target?.kind === "skipped-test" && !needsProof) {
     reasons.push("wakes a failing test without changing the code it tests");
   }
   if (needsProof && testFiles.length === 0) reasons.push("changes how the code behaves without adding a test");

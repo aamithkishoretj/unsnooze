@@ -59,7 +59,7 @@ export function sampleConfig(config: Config): Config {
     lint: { command: ["node", join(eslintDir(), "bin", "eslint.js"), "--max-warnings=0"] },
     tests: { runner: "node", command: ["node", "--test"], files: ["test/**/*.test.js"] },
   };
-  return { hours: 1, workDir: join(config.workDir, "sample"), runsDir: join(config.runsDir, "sample"), targets: [target] };
+  return { hours: 1, stayOnDuty: false, workDir: join(config.workDir, "sample"), runsDir: join(config.runsDir, "sample"), targets: [target] };
 }
 
 /** Remembers nothing and sends nothing: the pull request of the sample is a made-up address. */
@@ -76,6 +76,7 @@ export function sampleGitHub(): GitHub {
 
 export const sampleSonar: Sonar = {
   issues: () => Promise.resolve([]),
+  newIssues: () => Promise.resolve([]),
   gate: (_project, _pullRequest, commit) =>
     Promise.resolve({ at: new Date().toISOString(), commit, status: "not-analyzed", detail: "SonarQube has not analyzed this: the sample never leaves this computer" }),
 };

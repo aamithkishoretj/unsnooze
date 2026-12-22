@@ -3,11 +3,11 @@ import { join } from "node:path";
 import { brokenFiles, CHECK_FOR, CheckError, type CheckName, type Checks, type FileTests } from "./checks.ts";
 import type { Config, TargetConfig } from "./config.ts";
 import { judgeFix, judgeRemovals, isProtectedFile, type FixReading } from "./doorman.ts";
-import { changesIn, git, headOf, type FileChange } from "./git.ts";
+import { changedLines, changesIn, git, headOf, type FileChange } from "./git.ts";
 import type { GitHub } from "./github.ts";
 import type { NightLog, Role } from "./log.ts";
 import { excerpt, fixPrompt, parseTriage, removalPrompt, triagePrompt, type RemovalItem } from "./prompts.ts";
-import { pullRequestBody } from "./report.ts";
+import { pullRequestBody, TYPES_ONLY } from "./report.ts";
 import { SCANNED_EXTENSIONS, scanSource, withoutSuppressions, type Suppression } from "./scanner.ts";
 import type { Sonar } from "./sonar.ts";
 import type { Alarm, Candidate, CommitIntent, RunState, RunStore, TargetState } from "./state.ts";
@@ -33,6 +33,10 @@ const MAX_ATTEMPTS = 2;
 const MAX_OUTAGES = 3;
 const LIMIT_RETRY_MS = 30 * MINUTE;
 const OUTAGE_RETRY_MS = 10 * MINUTE;
+const DUTY_EVERY_MS = 15 * MINUTE;
+const MAX_RETRIES = 3;
+const COULD_NOT_START = "could not start on this repo";
+const COULD_NOT_PUBLISH = "could not publish";
 const GATE_WAIT_MS = 15 * MINUTE;
 const GATE_POLL_MS = MINUTE;
 
@@ -44,11 +48,16 @@ export function openAlarms(target: TargetState): Alarm[] {
 
 /** Finds an alarm's suppression in the current text of its file, after earlier removals moved it. */
 export function locate(target: TargetState, alarm: Alarm, source: string): Suppression | undefined {
-  const present = target.alarms.filter((other) => other.file === alarm.file && other.status !== "removed" && other.status !== "fixed");
+  const present = target.alarms.filter((other) => other.kind !== "sonar-issue" && other.file === alarm.file && other.status !== "removed" && other.status !== "fixed");
   const found = scanSource(source, alarm.file);
   const suppression = found[present.indexOf(alarm)];
   const same = found.length === present.length && suppression?.kind === alarm.kind && suppression.text === alarm.text;
   return same ? suppression : undefined;
+}
+
+/** The line an alarm is on now. A SonarQube issue has no suppression to look for. */
+function lineNow(target: TargetState, alarm: Alarm, source: string): number | undefined {
+  return alarm.kind === "sonar-issue" ? alarm.line : locate(target, alarm, source)?.line;
 }
 
 function firstLines(messages: readonly string[], limit = 12): string {
@@ -89,20 +98,96 @@ export class Night {
     this.#store.save();
   }
 
-  /** What to do next: another round, a wait for a usage limit, or the end of the night. */
-  next(): "round" | "wait" | "wrap-up" {
+  /** What to do next: another round, a look around, a wait, or the end of the night. */
+  next(): "round" | "duty" | "wait" | "wrap-up" {
     if (this.#outOfTime()) return "wrap-up";
     if (this.state.targets.some((target) => this.#hasWork(target))) return "round";
-    const waiting = this.state.targets.some((target) => target.status !== "finished");
-    const retryAt = this.state.modelRetryAt;
-    return waiting && retryAt !== undefined && Date.parse(retryAt) < this.#workUntil() ? "wait" : "wrap-up";
+    if (this.#config.stayOnDuty) return this.#tools.now() >= this.#nextDuty() ? "duty" : "wait";
+    return this.#modelRetry() < this.#workUntil() ? "wait" : "wrap-up";
+  }
+
+  /** When parked alarms may try Tirion again, or never when none is parked. */
+  #modelRetry(): number {
+    const parked = this.state.targets.some((target) => target.status !== "finished");
+    return parked && this.state.modelRetryAt !== undefined ? Date.parse(this.state.modelRetryAt) : Infinity;
+  }
+
+  #nextDuty(): number {
+    const last = this.state.duty?.at(-1);
+    return last === undefined ? this.#tools.now() : Date.parse(last.at) + DUTY_EVERY_MS;
   }
 
   async wait(): Promise<void> {
-    const until = Date.parse(this.state.modelRetryAt ?? "");
-    await this.#step("Night shift", `waiting until ${new Date(until).toLocaleTimeString()} to try Tirion again`, async () => {
+    const duty = this.#config.stayOnDuty ? this.#nextDuty() : Infinity;
+    const retry = this.#modelRetry();
+    const until = Math.min(duty, retry, this.#workUntil());
+    const what = until === retry ? "to try Tirion again" : until === duty ? "for the next duty round" : "to wrap up";
+    await this.#step("Night shift", `waiting until ${new Date(until).toLocaleTimeString()} ${what}`, async () => {
       while (this.#tools.now() < until) await this.#tools.sleep(Math.min(until - this.#tools.now(), MINUTE));
     });
+  }
+
+  // Duty: every alarm has its answer, or waits for a limit, and the night is not over
+
+  async watch(): Promise<string> {
+    const at = new Date(this.#tools.now()).toISOString();
+    const round = (this.state.duty?.length ?? 0) + 1;
+    const found: string[] = [];
+    await this.#step("Night shift", `duty round ${round}: reading SonarQube and looking for work to retry`, async () => {
+      for (const target of this.state.targets) found.push(await this.#watch(target));
+      this.state.duty = [...(this.state.duty ?? []), { at, found: found.join("; ") }];
+    });
+    const summary = `duty round ${round} found: ${found.join("; ")}`;
+    this.#log.say("Night shift", summary);
+    return summary;
+  }
+
+  async #watch(target: TargetState): Promise<string> {
+    const name = target.repo.split("/")[1] ?? target.repo;
+    if (!target.baselineDone) {
+      if (target.status !== "finished") return `${name}: not started yet`;
+      if ((target.startRetries ?? 0) >= MAX_RETRIES) return `${name}: could not start, and will not be tried again`;
+      target.startRetries = (target.startRetries ?? 0) + 1;
+      target.status = "waiting";
+      return `${name}: could not start before, trying again`;
+    }
+    await this.#publish(target);
+    const again = target.alarms.filter((alarm) => alarm.status === "left" && alarm.retryAs !== undefined && (alarm.retries ?? 0) < MAX_RETRIES);
+    for (const alarm of again) {
+      alarm.status = alarm.retryAs ?? "ringing";
+      alarm.retries = (alarm.retries ?? 0) + 1;
+      alarm.attempts = Math.min(alarm.attempts, MAX_ATTEMPTS - 1);
+      alarm.outages = 0;
+      delete alarm.retryAs;
+      delete alarm.reason;
+    }
+    const sonar = await this.#newIssues(target);
+    if (again.length > 0 || sonar.added > 0) target.status = "working";
+    return `${name}: ${sonar.text}, ${again.length} failed Tirion calls to retry`;
+  }
+
+  /** Turns SonarQube's open issues on lines the crew changed into alarms, each one once. */
+  async #newIssues(target: TargetState): Promise<{ text: string; added: number }> {
+    const { pullRequest, pushedSha, baseSha } = target;
+    if (pullRequest === undefined || pushedSha === undefined || baseSha === undefined) return { text: "no pull request", added: 0 };
+    const config = this.#configOf(target);
+    try {
+      const gate = await this.#tools.sonar.gate(config.sonarProject, pullRequest.number, pushedSha);
+      target.gate = gate;
+      // Line numbers only mean something for the commit SonarQube really read.
+      if (gate.status === "unknown" || gate.status === "not-analyzed" || pushedSha !== target.headSha) return { text: gate.detail, added: 0 };
+      const changed = await changedLines(this.#tools.pool(config).path("fix"), baseSha, pushedSha);
+      const issues = await this.#tools.sonar.newIssues(config.sonarProject, pullRequest.number);
+      const ours = issues.filter((issue) => changed.get(issue.file)?.has(issue.line) && !target.alarms.some((alarm) => alarm.issueKey === issue.key));
+      for (const { key, file, line, message } of ours) {
+        const n = target.alarms.length + 1;
+        target.alarms.push({ n, kind: "sonar-issue", issueKey: key, file, line, text: message, status: "ringing", complaint: `SonarQube: ${message}`, attempts: 0 });
+        this.#log.handoff("Night shift", "Triage", `alarm ${n} is new: SonarQube says "${message}" at ${file}:${line}`);
+      }
+      return { text: `${gate.detail}, ${ours.length} new issues on changed lines`, added: ours.length };
+    } catch (error) {
+      return { text: `SonarQube could not be read (${messageOf(error)})`, added: 0 };
+    }
   }
 
   // Clerk
@@ -119,7 +204,8 @@ export class Night {
       await this.#prepare(picked);
     } catch (error) {
       // One broken target must not cost the others their night.
-      this.#problem(picked, `could not start on this repo: ${messageOf(error)}`);
+      this.#solved(picked, COULD_NOT_START);
+      this.#problem(picked, `${COULD_NOT_START}: ${messageOf(error)}`);
       this.state.step = null;
       picked.status = "finished";
       this.#store.save();
@@ -151,6 +237,7 @@ export class Night {
     }
     if (this.#config.maxAlarms !== undefined) this.#keepOnly(target, this.#config.maxAlarms);
     target.baselineDone = true;
+    this.#solved(target, COULD_NOT_START);
     this.#store.save();
   }
 
@@ -317,15 +404,15 @@ export class Night {
     const head = this.#head(target);
     await pool.reset("trial", head);
     const source = readFileSync(join(pool.path("trial"), alarm.file), "utf8");
-    const suppression = locate(target, alarm, source);
-    if (suppression === undefined) return this.#leave(alarm, "it could no longer be found after earlier changes");
+    const line = lineNow(target, alarm, source);
+    if (line === undefined) return this.#leave(alarm, "it could no longer be found after earlier changes");
     let issues: string[] | undefined;
     try {
       issues = await this.#tools.sonar.issues(config.sonarProject, alarm.file);
     } catch (error) {
       this.#log.say("Triage", `could not read SonarQube issues, going on without them: ${messageOf(error)}`);
     }
-    const prompt = triagePrompt(alarm, suppression.line, excerpt(source, suppression.line), issues);
+    const prompt = triagePrompt(alarm, line, excerpt(source, line), issues);
     for (let attempt = 1; attempt <= 2; attempt += 1) {
       const outcome = await this.#ask(target, [alarm], { role: "triage", prompt, cwd: pool.path("trial"), timeoutMs: 5 * MINUTE });
       if (outcome === undefined) return;
@@ -343,7 +430,7 @@ export class Night {
       }
       return;
     }
-    this.#leave(alarm, "triage gave no usable answer twice");
+    this.#leave(alarm, "triage gave no usable answer twice", "ringing");
   }
 
   // Fixer
@@ -380,9 +467,9 @@ export class Night {
   async #fix(target: TargetState, alarm: Alarm): Promise<string> {
     const label = `fixing ${this.#name(target, alarm)}, attempt ${alarm.attempts + 1} of ${MAX_ATTEMPTS}`;
     await this.#step("Fixer", label, async () => {
-      const suppression = locate(target, alarm, await this.#sourceAt(target, alarm.file));
-      if (suppression === undefined) return this.#leave(alarm, "it could no longer be found after earlier changes");
-      await this.#work(target, [alarm], "fix", { prompt: fixPrompt(alarm, suppression.line, target), timeoutMs: 20 * MINUTE });
+      const line = lineNow(target, alarm, await this.#sourceAt(target, alarm.file));
+      if (line === undefined) return this.#leave(alarm, "it could no longer be found after earlier changes");
+      await this.#work(target, [alarm], "fix", { prompt: fixPrompt(alarm, line, target), timeoutMs: 20 * MINUTE });
     });
     return this.#handToDoorman(target, label);
   }
@@ -414,6 +501,9 @@ export class Night {
     if (tree === untouched) {
       const why = outcome.kind === "failed" ? `Tirion stopped (${outcome.reason}): ${outcome.message}` : "Tirion changed nothing";
       this.#reject(target, candidate, [why], false);
+      if (outcome.kind === "failed") {
+        for (const alarm of alarms) if (alarm.status === "left") alarm.retryAs = kind === "fix" ? "ringing" : "quiet";
+      }
       return;
     }
     target.candidate = candidate;
@@ -469,7 +559,7 @@ export class Night {
     } else {
       const [alarm] = alarms;
       const suppression = alarm && locate(target, alarm, await this.#sourceAt(target, alarm.file));
-      if (alarm === undefined || suppression === undefined) return { reasons: ["the suppression could not be found"], checksFailed: false };
+      if (alarm === undefined || (suppression === undefined && alarm.kind !== "sonar-issue")) return { reasons: ["the suppression could not be found"], checksFailed: false };
       const reading = judgeFix({ changes, alarmFile: alarm.file, target: suppression, allowedFiles: alarm.files ?? [] });
       if (reading.reasons.length > 0) return { reasons: reading.reasons, checksFailed: false };
       if (reading.needsProof) {
@@ -477,7 +567,7 @@ export class Night {
         if ("reason" in proven) return { reasons: [proven.reason], checksFailed: false };
         proof = proven.proof;
       } else {
-        proof = "types or comments only: the compiled code is unchanged, and all checks pass";
+        proof = `${TYPES_ONLY}: the compiled code is unchanged, and all checks pass`;
       }
     }
     const reasons = await this.#fullChecks(target, checks);
@@ -609,7 +699,9 @@ export class Night {
     const [first] = alarms;
     const title =
       intent.outcome === "fixed"
-        ? `Fix the problem behind ${first?.kind ?? "a suppression"} in ${first?.file.split("/").at(-1) ?? ""}`
+        ? first?.kind === "sonar-issue"
+          ? `Fix a SonarQube issue in ${first.file.split("/").at(-1) ?? ""}`
+          : `Fix the problem behind ${first?.kind ?? "a suppression"} in ${first?.file.split("/").at(-1) ?? ""}`
         : `Remove ${alarms.length} suppression${alarms.length === 1 ? "" : "s"} nothing needs any more`;
     const list = alarms.map((alarm) => `- ${alarm.file}:${alarm.line} ${alarm.kind}`).join("\n");
     return `${title}\n\n${list}\n\nEdited by Tirion, checked by unsnooze run ${this.state.runId}.`;
@@ -639,6 +731,7 @@ export class Night {
         await this.#step("Night shift", `pushing ${head.slice(0, 9)} to ${target.repo}`, async () => {
           await github.push(target.repo, this.#tools.pool(config).path("fix"), head, target.branch);
           target.pushedSha = head;
+          this.#solved(target, COULD_NOT_PUBLISH);
         });
       }
       if (target.pullRequest === undefined) {
@@ -656,12 +749,13 @@ export class Night {
           }
           if (found === undefined) throw new Error("the pull request was created but cannot be found");
           target.pullRequest = found;
+          this.#solved(target, COULD_NOT_PUBLISH);
           this.#log.say("Night shift", `draft pull request: ${found.url}`);
         });
       }
     } catch (error) {
       this.state.step = null;
-      this.#problem(target, `could not publish; the commits are safe on the local branch ${target.branch}: ${messageOf(error)}`);
+      this.#problem(target, `${COULD_NOT_PUBLISH}; the commits are safe on the local branch ${target.branch}: ${messageOf(error)}`);
     }
   }
 
@@ -735,7 +829,8 @@ export class Night {
     if (!isLimit) {
       for (const alarm of alarms) {
         alarm.outages = (alarm.outages ?? 0) + 1;
-        if (alarm.outages >= MAX_OUTAGES) this.#leave(alarm, `Tirion could not work on it ${MAX_OUTAGES} times: ${outcome.message}`);
+        if (alarm.outages < MAX_OUTAGES) continue;
+        this.#leave(alarm, `Tirion could not work on it ${MAX_OUTAGES} times: ${outcome.message}`, alarm.status === "quiet" ? "quiet" : "ringing");
       }
       if (alarms.some((alarm) => alarm.status === "left")) this.#problem(target, `Tirion kept failing: ${outcome.message}`);
     }
@@ -752,9 +847,16 @@ export class Night {
     this.#store.save();
   }
 
-  #leave(alarm: Alarm, reason: string): void {
+  /** `retryAs` marks an alarm that was left only because Tirion failed. */
+  #leave(alarm: Alarm, reason: string, retryAs?: Alarm["status"]): void {
     alarm.status = "left";
     alarm.reason = reason;
+    if (retryAs !== undefined) alarm.retryAs = retryAs;
+  }
+
+  /** Drops a problem that has gone away, so the report does not ask for help with it. */
+  #solved(target: TargetState, problem: string): void {
+    target.problems = target.problems.filter((message) => !message.startsWith(problem));
   }
 
   #problem(target: TargetState, message: string): void {

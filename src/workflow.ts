@@ -62,6 +62,12 @@ export class Crew {
     ]);
   }
 
+  duty(): Promise<void> {
+    return this.#run("duty-round", "Duty round", [
+      ["watch", "Reads SonarQube on the crew's pull requests and queues new issues and failed Tirion calls.", () => this.#night.watch()],
+    ]);
+  }
+
   morning(): Promise<void> {
     return this.#run("morning", "Morning", [
       ["wrap_up", "Publishes what is left and reads the quality gates.", () => this.#night.wrapUp()],
@@ -119,6 +125,7 @@ export async function workTheNight(night: Night, crew: Crew): Promise<void> {
     const next = night.next();
     if (next === "wrap-up") break;
     if (next === "wait") await night.wait();
+    else if (next === "duty") await crew.duty();
     else await crew.round();
   }
   await crew.morning();

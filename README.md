@@ -54,6 +54,8 @@ node src/cli.ts report
 
 `npm run unsnooze` does the same and also reads `.env`. Keep the computer awake and plugged in, and start unsnooze in your own terminal, not inside an agent's session.
 
+When every alarm has its answer before the hours are over, the crew stays on duty. Every 15 minutes it reads SonarQube on its pull requests, sends new issues on lines it changed through triage, fixer and doorman, and retries Tirion calls that failed. Each round is logged, also when it finds nothing. Set `stayOnDuty` to `false` in the config to go home early.
+
 Each run has a folder, `runs/<run-id>/`:
 
 | File | What it holds |

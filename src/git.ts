@@ -52,6 +52,21 @@ export interface FileChange {
   readonly after: string | null;
 }
 
+/** The lines of each file that `head` added or changed since `base`, by their number in `head`. */
+export async function changedLines(cwd: string, base: string, head: string): Promise<Map<string, Set<number>>> {
+  const diff = await git(cwd, ["diff", "--unified=0", "--no-color", "--no-ext-diff", "--dst-prefix=b/", base, head]);
+  const changed = new Map<string, Set<number>>();
+  let lines = new Set<number>();
+  for (const text of diff.split("\n")) {
+    const file = /^\+\+\+ b\/(.*?)\t?$/.exec(text)?.[1];
+    if (file !== undefined) changed.set(file, (lines = new Set()));
+    const hunk = /^@@ -\S+ \+(\d+)(?:,(\d+))? @@/.exec(text);
+    if (hunk === null) continue;
+    for (let i = 0; i < Number(hunk[2] ?? 1); i += 1) lines.add(Number(hunk[1]) + i);
+  }
+  return changed;
+}
+
 function readOrNull(path: string): string | null {
   try {
     return readFileSync(path, "utf8");

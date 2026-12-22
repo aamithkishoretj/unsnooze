@@ -12,6 +12,7 @@ import { Night, type CheckRunner, type Tools } from "../src/night.ts";
 import { scanSource, withoutSuppressions } from "../src/scanner.ts";
 import { composeMorning, toMarkdown } from "../src/morning.ts";
 import { newRun, RunStore, type GateReading, type RunState } from "../src/state.ts";
+import type { NewIssue } from "../src/sonar.ts";
 import type { TirionOutcome, TirionRequest } from "../src/tirion.ts";
 import { Crew, workTheNight } from "../src/workflow.ts";
 import { WorktreePool } from "../src/worktrees.ts";
@@ -116,12 +117,13 @@ class World {
   readonly asked: string[] = [];
   readonly madeReady: number[] = [];
   gate: GateReading["status"] = "passed";
+  issues: NewIssue[] = [];
   clock = START.getTime();
   tirion: (request: TirionRequest) => TirionOutcome = obedientTirion;
 
-  constructor(name: string) {
+  constructor(name: string, stayOnDuty = false) {
     this.dir = join(root, name);
-    this.config = { hours: 6, workDir: join(this.dir, "work"), runsDir: join(this.dir, "runs"), targets: [TARGET] };
+    this.config = { hours: 6, stayOnDuty, workDir: join(this.dir, "work"), runsDir: join(this.dir, "runs"), targets: [TARGET] };
     RunStore.create(this.config.runsDir, newRun([REPO], START, 6));
   }
 
@@ -141,6 +143,7 @@ class World {
       github,
       sonar: {
         issues: () => Promise.resolve([]),
+        newIssues: () => Promise.resolve(this.issues),
         gate: (_project, _number, commit) => Promise.resolve({ at: "", commit, status: this.gate, detail: this.gate }),
       },
       pool: (target) => new WorktreePool(this.config.workDir, target, origin),
@@ -284,9 +287,42 @@ test("without a SonarQube analysis the night ends, and the pull request stays a 
     assert.deepEqual(world.madeReady, [], `${status}: still a draft`);
     assert.equal(world.clock - START.getTime(), waited, `${status}: time spent waiting`);
     const morning = composeMorning(world.state());
-    assert.match(morning.sections.at(-1)?.items[0]?.text ?? "", /^SonarQube has not analyzed this/);
+    assert.match(morning.sections[0]?.items[0]?.text ?? "", /^SonarQube has not analyzed this/);
     assert.doesNotMatch(toMarkdown(morning), /gate passed\./);
   }
+});
+
+test("a crew that finishes early stays on duty: new issues are fixed and failed calls retried", async () => {
+  const world = new World("duty", true);
+  world.issues = [
+    { key: "ours", file: "src/c.ts", line: 1, message: "Say why (ts:S1)" },
+    { key: "not-ours", file: "src/d.ts", line: 2, message: "Old news (ts:S2)" },
+  ];
+  let nonsense = 0;
+  world.tirion = (request) => {
+    if (request.role === "triage" && request.prompt.includes("File: src/d.ts") && nonsense < 2) {
+      nonsense += 1;
+      return { kind: "ok", text: "Sure! Here is my answer." };
+    }
+    if (request.prompt.startsWith("Fix one issue SonarQube")) {
+      writeFileSync(join(request.cwd, "src/c.ts"), "// One is enough.\nexport const c = 1;\n");
+      return { kind: "ok", text: "done" };
+    }
+    return obedientTirion(request);
+  };
+  assert.equal(await world.process(), "done");
+  const state = world.state();
+  const [target] = state.targets;
+  assert.deepEqual(target?.alarms.map((alarm) => alarm.status), ["removed", "removed", "fixed", "left", "fixed"]);
+  assert.equal(target?.alarms[4]?.kind, "sonar-issue");
+  assert.equal(target?.alarms[3]?.reason, "because", "the failed triage was asked again");
+  assert.equal(target?.pushedSha, target?.headSha);
+  assert.equal(world.created.length, 1);
+  assert.ok(world.clock >= START.getTime() + (5 * 60 + 40) * 60_000, "on duty until it is time to wrap up");
+  assert.equal(state.duty?.length, 23, "one round every 15 minutes");
+  const log = readFileSync(join(world.config.runsDir, state.runId, "night-shift.log"), "utf8");
+  assert.match(log, /duty round 1 found: sample: passed, 1 new issues on changed lines, 1 failed Tirion calls to retry/);
+  assert.match(log, /duty round 23 found: sample: passed, 0 new issues on changed lines, 0 failed/);
 });
 
 test("a sloppy batch is split after two mismatches, and bad fixes stop after two attempts", async () => {

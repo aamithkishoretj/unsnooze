@@ -5,6 +5,9 @@ import type { CheckName } from "./checks.ts";
 import type { AlarmKind } from "./scanner.ts";
 import type { LimitKind } from "./tirion.ts";
 
+/** What the scanner finds, plus issues SonarQube raises on lines the crew itself changed. */
+export type AnyKind = AlarmKind | "sonar-issue";
+
 export type AlarmStatus =
   /** Not tried yet. */
   | "pending"
@@ -24,7 +27,9 @@ export type AlarmStatus =
 export interface Alarm {
   /** Position in the target, from 1. */
   readonly n: number;
-  readonly kind: AlarmKind;
+  readonly kind: AnyKind;
+  /** SonarQube's key, for a sonar-issue. */
+  readonly issueKey?: string;
   readonly file: string;
   readonly line: number;
   readonly text: string;
@@ -39,6 +44,10 @@ export interface Alarm {
   attempts: number;
   /** Times Tirion or its provider did not work on this alarm. */
   outages?: number;
+  /** Set when it was left only because Tirion failed: where to pick it up again on duty. */
+  retryAs?: AlarmStatus;
+  /** How often it was picked up again on duty. */
+  retries?: number;
   commit?: string;
   /** How a fix was proven, in the doorman's words. */
   proof?: string;
@@ -99,6 +108,8 @@ export interface TargetState {
   /** The untouched test run failed without any file failing. */
   noisyTests: boolean;
   baselineDone: boolean;
+  /** How often a target that could not start was tried again. */
+  startRetries?: number;
   /** Mismatched batches so far for the current batch. Two of them split it into single removals. */
   batchMisses: number;
   singleRemovals: number[];
@@ -111,6 +122,12 @@ export interface TargetState {
   markedReady?: boolean;
   /** Anything a person has to look at. */
   problems: string[];
+}
+
+/** One look around after the planned work was done. */
+export interface DutyRound {
+  readonly at: string;
+  readonly found: string;
 }
 
 export interface LimitWait {
@@ -143,6 +160,7 @@ export interface RunState {
   targets: TargetState[];
   limits: LimitWait[];
   interruptions: Interruption[];
+  duty?: DutyRound[];
   /** Set while model calls wait for a usage limit or a provider problem to pass. */
   modelRetryAt?: string;
 }
