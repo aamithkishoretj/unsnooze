@@ -2,15 +2,15 @@ import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { brokenFiles, CHECK_FOR, CheckError, type CheckName, type Checks, type FileTests } from "./checks.ts";
 import type { Config, TargetConfig } from "./config.ts";
-import { judgeFix, judgeRemovals, isProtectedFile, type FixReading } from "./doorman.ts";
+import { isProtectedFile, isTestFile, judgeFix, judgeRemovals, restorableLines, withRestored, type FixReading } from "./doorman.ts";
 import { changedLines, changesIn, git, headOf, type FileChange } from "./git.ts";
 import type { GitHub } from "./github.ts";
 import type { NightLog, Role } from "./log.ts";
-import { excerpt, fixPrompt, parseTriage, removalPrompt, triagePrompt, type RemovalItem } from "./prompts.ts";
-import { pullRequestBody, TYPES_ONLY } from "./report.ts";
+import { excerpt, fixPrompt, parseTriage, removalPrompt, restorePrompt, triagePrompt, type RemovalItem } from "./prompts.ts";
+import { followUpBody, pullRequestBody, TESTS_ONLY, TYPES_ONLY } from "./report.ts";
 import { SCANNED_EXTENSIONS, scanSource, withoutSuppressions, type Suppression } from "./scanner.ts";
-import type { Sonar } from "./sonar.ts";
-import type { Alarm, Candidate, CommitIntent, RunState, RunStore, TargetState } from "./state.ts";
+import { DUPLICATION, type NewIssue, type Sonar } from "./sonar.ts";
+import type { Alarm, Candidate, CommitIntent, RestorableLine, RunState, RunStore, TargetState } from "./state.ts";
 import type { TirionOutcome, TirionRequest } from "./tirion.ts";
 import type { Slot, WorktreePool } from "./worktrees.ts";
 
@@ -35,6 +35,8 @@ const LIMIT_RETRY_MS = 30 * MINUTE;
 const OUTAGE_RETRY_MS = 10 * MINUTE;
 const DUTY_EVERY_MS = 15 * MINUTE;
 const MAX_RETRIES = 3;
+const MAX_FOLLOW_UPS = 3;
+const OUTCOMES = { removal: "removed", fix: "fixed", restore: "left" } as const;
 const COULD_NOT_START = "could not start on this repo";
 const COULD_NOT_PUBLISH = "could not publish";
 const GATE_WAIT_MS = 15 * MINUTE;
@@ -102,8 +104,14 @@ export class Night {
   next(): "round" | "duty" | "wait" | "wrap-up" {
     if (this.#outOfTime()) return "wrap-up";
     if (this.state.targets.some((target) => this.#hasWork(target))) return "round";
+    if (this.state.targets.some((target) => this.#awaitsFollowUp(target))) return "duty";
     if (this.#config.stayOnDuty) return this.#tools.now() >= this.#nextDuty() ? "duty" : "wait";
     return this.#modelRetry() < this.#workUntil() ? "wait" : "wrap-up";
+  }
+
+  /** True for a pull request whose latest commit still needs SonarQube's answer in a follow-up run. */
+  #awaitsFollowUp(target: TargetState): boolean {
+    return this.state.followUp === true && target.baselineDone && target.status === "finished" && target.followedUp !== true;
   }
 
   /** When parked alarms may try Tirion again, or never when none is parked. */
@@ -133,11 +141,15 @@ export class Night {
     const at = new Date(this.#tools.now()).toISOString();
     const round = (this.state.duty?.length ?? 0) + 1;
     const found: string[] = [];
-    await this.#step("Night shift", `duty round ${round}: reading SonarQube and looking for work to retry`, async () => {
-      for (const target of this.state.targets) found.push(await this.#watch(target));
+    const kind = this.state.followUp === true ? "follow-up" : "duty";
+    await this.#step("Night shift", `${kind} round ${round}: reading SonarQube and looking for work to retry`, async () => {
+      for (const target of this.state.targets) {
+        if (this.state.followUp !== true) found.push(await this.#watch(target));
+        else if (this.#awaitsFollowUp(target)) found.push(await this.#followUp(target));
+      }
       this.state.duty = [...(this.state.duty ?? []), { at, found: found.join("; ") }];
     });
-    const summary = `duty round ${round} found: ${found.join("; ")}`;
+    const summary = `${kind} round ${round} found: ${found.join("; ")}`;
     this.#log.say("Night shift", summary);
     return summary;
   }
@@ -152,6 +164,36 @@ export class Night {
       return `${name}: could not start before, trying again`;
     }
     await this.#publish(target);
+    const again = this.#retryFailed(target);
+    const sonar = await this.#newIssues(target);
+    if (again > 0 || sonar.added > 0) target.status = "working";
+    return `${name}: ${sonar.text}, ${again} failed Tirion calls to retry`;
+  }
+
+  /** Waits for SonarQube's answer on the pushed commit, then queues what it found, for a few rounds at most. */
+  async #followUp(target: TargetState): Promise<string> {
+    const name = target.repo.split("/")[1] ?? target.repo;
+    await this.#publish(target);
+    const until = Math.min(this.#tools.now() + GATE_WAIT_MS, this.#workUntil());
+    while ((await this.#readGate(target)) && this.#tools.now() < until) await this.#tools.sleep(GATE_POLL_MS);
+    const rounds = target.rounds ?? 0;
+    if (target.gate?.status !== "failed" || target.pushedSha !== target.headSha || rounds >= MAX_FOLLOW_UPS) {
+      target.followedUp = true;
+      return `${name}: ${target.gate?.detail ?? "no gate"}, after ${rounds} rounds of fixes`;
+    }
+    const again = this.#retryFailed(target);
+    const sonar = await this.#newIssues(target);
+    if (again + sonar.added === 0) {
+      target.followedUp = true;
+      return `${name}: ${sonar.text}, nothing left to try`;
+    }
+    target.rounds = rounds + 1;
+    target.status = "working";
+    return `${name}: ${sonar.text}, ${again} failed Tirion calls to retry, round ${target.rounds} of ${MAX_FOLLOW_UPS}`;
+  }
+
+  /** Reopens alarms that were left only because Tirion failed, and returns how many. */
+  #retryFailed(target: TargetState): number {
     const again = target.alarms.filter((alarm) => alarm.status === "left" && alarm.retryAs !== undefined && (alarm.retries ?? 0) < MAX_RETRIES);
     for (const alarm of again) {
       alarm.status = alarm.retryAs ?? "ringing";
@@ -161,9 +203,7 @@ export class Night {
       delete alarm.retryAs;
       delete alarm.reason;
     }
-    const sonar = await this.#newIssues(target);
-    if (again.length > 0 || sonar.added > 0) target.status = "working";
-    return `${name}: ${sonar.text}, ${again.length} failed Tirion calls to retry`;
+    return again.length;
   }
 
   /** Turns SonarQube's open issues on lines the crew changed into alarms, each one once. */
@@ -177,17 +217,48 @@ export class Night {
       // Line numbers only mean something for the commit SonarQube really read.
       if (gate.status === "unknown" || gate.status === "not-analyzed" || pushedSha !== target.headSha) return { text: gate.detail, added: 0 };
       const changed = await changedLines(this.#tools.pool(config).path("fix"), baseSha, pushedSha);
-      const issues = await this.#tools.sonar.newIssues(config.sonarProject, pullRequest.number);
-      const ours = issues.filter((issue) => changed.get(issue.file)?.has(issue.line) && !target.alarms.some((alarm) => alarm.issueKey === issue.key));
-      for (const { key, file, line, message } of ours) {
+      const issues: (NewIssue & { lines?: number[] })[] = await this.#tools.sonar.newIssues(config.sonarProject, pullRequest.number);
+      const repeated = gate.failing?.includes(DUPLICATION) ? await this.#tools.sonar.repeatedCode(config.sonarProject, pullRequest.number) : [];
+      const repeats = repeated.flatMap(({ file, lines: all }) => {
+        const lines = all.filter((line) => changed.get(file)?.has(line));
+        const message = `${lines.length} new lines repeat other code, on lines ${lines.join(", ")} (${DUPLICATION})`;
+        return lines.slice(0, 1).map((line) => ({ key: `repeated code in ${file}`, file, line, lines, message }));
+      });
+      const ours = [...issues, ...repeats].filter(
+        (issue) => changed.get(issue.file)?.has(issue.line) && !target.alarms.some((alarm) => alarm.issueKey === issue.key),
+      );
+      const restores: RestorableLine[][] = [];
+      for (const { file, line, lines } of ours) restores.push(await this.#restorable(target, file, changed.get(file), lines ?? [line]));
+      for (const [index, { key, file, line, message }] of ours.entries()) {
         const n = target.alarms.length + 1;
-        target.alarms.push({ n, kind: "sonar-issue", issueKey: key, file, line, text: message, status: "ringing", complaint: `SonarQube: ${message}`, attempts: 0 });
+        const restore = restores[index] ?? [];
+        target.alarms.push({
+          n,
+          kind: "sonar-issue",
+          issueKey: key,
+          file,
+          line,
+          text: message,
+          status: "ringing",
+          complaint: `SonarQube: ${message}`,
+          attempts: 0,
+          ...(restore.length === 0 ? {} : { restore }),
+        });
         this.#log.handoff("Night shift", "Triage", `alarm ${n} is new: SonarQube says "${message}" at ${file}:${line}`);
       }
       return { text: `${gate.detail}, ${ours.length} new issues on changed lines`, added: ours.length };
     } catch (error) {
       return { text: `SonarQube could not be read (${messageOf(error)})`, added: 0 };
     }
+  }
+
+  /** Which of these lines the crew changed only by switching a suppression off. */
+  async #restorable(target: TargetState, file: string, changed: ReadonlyMap<number, number> | undefined, lines: readonly number[]): Promise<RestorableLine[]> {
+    const pairs = new Map(lines.map((line) => [line, changed?.get(line) ?? 0] as const).filter(([, old]) => old > 0));
+    if (pairs.size === 0) return [];
+    const cwd = this.#tools.pool(this.#configOf(target)).path("fix");
+    const before = await git(cwd, ["show", `${target.baseSha ?? ""}:${file}`]);
+    return restorableLines(before, await this.#sourceAt(target, file), file, pairs);
   }
 
   // Clerk
@@ -211,16 +282,34 @@ export class Night {
       this.#store.save();
       return `${picked.repo}: could not start`;
     }
+    if (this.state.followUp === true) return `${picked.repo}: back at ${picked.pullRequest?.url ?? ""}`;
     const pending = picked.alarms.filter((alarm) => alarm.status === "pending").length;
     const summary = `${picked.repo}: ${picked.alarms.length} alarms numbered, ${pending} to try`;
     this.#log.handoff("Clerk", "Listener", summary);
     return summary;
   }
 
+  /** Takes up the crew's newest open pull request where it stands. Its alarms will come from SonarQube. */
+  async #takeUp(target: TargetState, pool: WorktreePool): Promise<void> {
+    const found = await this.#tools.github.newestOpen(target.repo);
+    if (found === undefined) throw new Error("the crew has no open pull request here");
+    await pool.fetchBase();
+    for (const sha of [found.base, found.head]) await pool.fetchCommit(sha);
+    target.branch = found.branch;
+    target.baseSha = found.base;
+    target.headSha = found.head;
+    target.pushedSha = found.head;
+    target.body = found.body;
+    target.scanned = true;
+    target.pullRequest = { number: found.number, url: found.url };
+    this.#log.say("Clerk", `going back to ${found.url} at ${found.head.slice(0, 9)}`);
+  }
+
   async #prepare(target: TargetState): Promise<void> {
     const config = this.#configOf(target);
     const pool = this.#tools.pool(config);
     await this.#step("Clerk", `getting ${target.repo} ready`, async () => {
+      if (this.state.followUp === true && target.pullRequest === undefined) await this.#takeUp(target, pool);
       target.baseSha ??= await pool.fetchBase();
       target.headSha ??= target.baseSha;
       await pool.prepare(target.headSha, (message) => this.#log.say("Clerk", message));
@@ -391,7 +480,7 @@ export class Night {
       const alarm = target.alarms.find((candidate) => candidate.status === "ringing");
       if (alarm === undefined) break;
       await this.#step("Triage", `reading ${this.#name(target, alarm)}`, () => this.#decide(target, alarm));
-      if (alarm.status === "to-fix") this.#log.handoff("Triage", "Fixer", `${this.#name(target, alarm)} should be fixed: ${alarm.reason ?? ""}`);
+      if (alarm.status === "to-fix") this.#log.handoff("Triage", "Fixer", `${this.#name(target, alarm)} should be ${alarm.putBack === true ? "put back to sleep" : "fixed"}: ${alarm.reason ?? ""}`);
       if (alarm.status === "left") this.#log.say("Triage", `${this.#name(target, alarm)} stays snoozed: ${alarm.reason ?? ""}`);
       if (alarm.status !== "ringing") decided += 1;
     }
@@ -417,12 +506,13 @@ export class Night {
       const outcome = await this.#ask(target, [alarm], { role: "triage", prompt, cwd: pool.path("trial"), timeoutMs: 5 * MINUTE });
       if (outcome === undefined) return;
       const answer = outcome.kind === "ok" ? parseTriage(outcome.text) : undefined;
-      if (answer === undefined) {
+      if (answer === undefined || (answer.verdict === "restore" && alarm.restore === undefined)) {
         this.#log.say("Triage", `answer ${attempt} for ${this.#name(target, alarm)} was not usable`);
         continue;
       }
       alarm.reason = answer.reason;
-      alarm.status = answer.verdict === "fix" ? "to-fix" : "left";
+      alarm.status = answer.verdict === "leave" ? "left" : "to-fix";
+      alarm.putBack = answer.verdict === "restore";
       if (answer.verdict === "fix") {
         alarm.files = answer.files
           .map((file) => file.replaceAll("\\", "/").replace(/^\.\//, ""))
@@ -465,11 +555,12 @@ export class Night {
   }
 
   async #fix(target: TargetState, alarm: Alarm): Promise<string> {
-    const label = `fixing ${this.#name(target, alarm)}, attempt ${alarm.attempts + 1} of ${MAX_ATTEMPTS}`;
+    const label = `${alarm.putBack === true ? "putting back what caused" : "fixing"} ${this.#name(target, alarm)}, attempt ${alarm.attempts + 1} of ${MAX_ATTEMPTS}`;
     await this.#step("Fixer", label, async () => {
       const line = lineNow(target, alarm, await this.#sourceAt(target, alarm.file));
       if (line === undefined) return this.#leave(alarm, "it could no longer be found after earlier changes");
-      await this.#work(target, [alarm], "fix", { prompt: fixPrompt(alarm, line, target), timeoutMs: 20 * MINUTE });
+      if (alarm.putBack === true) await this.#work(target, [alarm], "restore", { prompt: restorePrompt(alarm), timeoutMs: 10 * MINUTE, effort: "low" });
+      else await this.#work(target, [alarm], "fix", { prompt: fixPrompt(alarm, line, target), timeoutMs: 20 * MINUTE });
     });
     return this.#handToDoorman(target, label);
   }
@@ -502,7 +593,7 @@ export class Night {
       const why = outcome.kind === "failed" ? `Tirion stopped (${outcome.reason}): ${outcome.message}` : "Tirion changed nothing";
       this.#reject(target, candidate, [why], false);
       if (outcome.kind === "failed") {
-        for (const alarm of alarms) if (alarm.status === "left") alarm.retryAs = kind === "fix" ? "ringing" : "quiet";
+        for (const alarm of alarms) if (alarm.status === "left") alarm.retryAs = kind === "removal" ? "quiet" : "ringing";
       }
       return;
     }
@@ -527,7 +618,7 @@ export class Night {
           target.commitIntent = {
             parent: candidate.head,
             alarms: candidate.alarms,
-            outcome: candidate.kind === "fix" ? "fixed" : "removed",
+            outcome: OUTCOMES[candidate.kind],
             ...(verdict.proof === undefined ? {} : { proof: verdict.proof }),
           };
         }
@@ -536,7 +627,7 @@ export class Night {
     }
     const intent = target.commitIntent;
     await this.#step("Doorman", `committing ${numbers}`, () => this.#commit(target, candidate, intent));
-    this.#log.handoff("Doorman", "Night shift", `accepted ${intent.outcome} ${numbers} as ${this.#head(target).slice(0, 9)}`);
+    this.#log.handoff("Doorman", "Night shift", `accepted the ${candidate.kind} for ${numbers} as ${this.#head(target).slice(0, 9)}`);
     return `accepted ${numbers}`;
   }
 
@@ -556,6 +647,9 @@ export class Night {
     if (candidate.kind === "removal") {
       const reasons = judgeRemovals(changes, await this.#expected(target, alarms));
       if (reasons.length > 0) return { reasons, checksFailed: false };
+    } else if (candidate.kind === "restore") {
+      const reasons = await this.#judgeRestore(target, alarms[0], changes);
+      if (reasons.length > 0) return { reasons, checksFailed: false };
     } else {
       const [alarm] = alarms;
       const suppression = alarm && locate(target, alarm, await this.#sourceAt(target, alarm.file));
@@ -567,11 +661,20 @@ export class Night {
         if ("reason" in proven) return { reasons: [proven.reason], checksFailed: false };
         proof = proven.proof;
       } else {
-        proof = `${TYPES_ONLY}: the compiled code is unchanged, and all checks pass`;
+        const testCode = alarm.kind === "sonar-issue" && isTestFile(alarm.file);
+        proof = testCode ? TESTS_ONLY : `${TYPES_ONLY}: the compiled code is unchanged, and all checks pass`;
       }
     }
     const reasons = await this.#fullChecks(target, checks);
     return { reasons, checksFailed: reasons.length > 0, ...(proof === undefined ? {} : { proof }) };
+  }
+
+  /** Putting back is allowed only for the lines the crew itself switched off, character for character. */
+  async #judgeRestore(target: TargetState, alarm: Alarm | undefined, changes: readonly FileChange[]): Promise<string[]> {
+    if (alarm?.restore === undefined) return ["the crew removed nothing here that could be put back"];
+    const expected = withRestored(await this.#sourceAt(target, alarm.file), alarm.restore);
+    if (expected === undefined) return ["the lines to put back have changed since"];
+    return judgeRemovals(changes, new Map([[alarm.file, expected]]));
   }
 
   async #expected(target: TargetState, alarms: readonly Alarm[]): Promise<Map<string, string>> {
@@ -686,6 +789,7 @@ export class Night {
       if (!intent.alarms.includes(alarm.n)) continue;
       alarm.status = intent.outcome;
       alarm.commit = sha;
+      if (intent.outcome === "left") alarm.reason = `the crew put ${alarm.restore?.length ?? 0} of its own removals back: ${alarm.reason ?? ""}`;
       if (intent.proof !== undefined) alarm.proof = intent.proof;
     }
     target.headSha = sha;
@@ -697,12 +801,11 @@ export class Night {
   #commitMessage(target: TargetState, intent: CommitIntent): string {
     const alarms = target.alarms.filter((alarm) => intent.alarms.includes(alarm.n));
     const [first] = alarms;
-    const title =
-      intent.outcome === "fixed"
-        ? first?.kind === "sonar-issue"
-          ? `Fix a SonarQube issue in ${first.file.split("/").at(-1) ?? ""}`
-          : `Fix the problem behind ${first?.kind ?? "a suppression"} in ${first?.file.split("/").at(-1) ?? ""}`
-        : `Remove ${alarms.length} suppression${alarms.length === 1 ? "" : "s"} nothing needs any more`;
+    const file = first?.file.split("/").at(-1) ?? "";
+    let title = `Fix the problem behind ${first?.kind ?? "a suppression"} in ${file}`;
+    if (first?.kind === "sonar-issue") title = `Fix a SonarQube issue in ${file}`;
+    if (intent.outcome === "removed") title = `Remove ${alarms.length} suppression${alarms.length === 1 ? "" : "s"} nothing needs any more`;
+    if (intent.outcome === "left") title = `Put suppressions back in ${file}`;
     const list = alarms.map((alarm) => `- ${alarm.file}:${alarm.line} ${alarm.kind}`).join("\n");
     return `${title}\n\n${list}\n\nEdited by Tirion, checked by unsnooze run ${this.state.runId}.`;
   }
@@ -765,7 +868,8 @@ export class Night {
     const until = Math.min(this.#tools.now() + GATE_WAIT_MS, Date.parse(this.state.deadlineAt) - 2 * MINUTE);
     for (;;) {
       let waiting = false;
-      for (const target of this.state.targets) if (await this.#readGate(target)) waiting = true;
+      // A follow-up that is done has already waited its full time.
+      for (const target of this.state.targets) if (target.followedUp !== true && (await this.#readGate(target))) waiting = true;
       if (!waiting || this.#tools.now() >= until) break;
       await this.#tools.sleep(GATE_POLL_MS);
     }
@@ -792,7 +896,8 @@ export class Night {
     const { pullRequest } = target;
     if (pullRequest === undefined) return;
     try {
-      await this.#tools.github.updateBody(target.repo, pullRequest.number, pullRequestBody(target, this.state.runId));
+      const body = this.state.followUp === true ? followUpBody(target, this.state.runId) : pullRequestBody(target, this.state.runId);
+      await this.#tools.github.updateBody(target.repo, pullRequest.number, body);
       if (target.gate?.status === "passed" && target.pushedSha === target.headSha && target.markedReady !== true) {
         await this.#tools.github.markReady(target.repo, pullRequest.number);
         target.markedReady = true;

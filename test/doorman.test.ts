@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { isProtectedFile, isTestFile, judgeFix, judgeRemovals, type FixReading } from "../src/doorman.ts";
+import { isProtectedFile, isTestFile, judgeFix, judgeRemovals, restorableLines, withRestored, type FixReading } from "../src/doorman.ts";
 import type { FileChange } from "../src/git.ts";
 import { scanSource } from "../src/scanner.ts";
 
@@ -110,6 +110,16 @@ test("a type suppression inside a test can be fixed, keeping its assertions", ()
   assert.deepEqual(judge([change(SOURCE_TEST, before, after)]).reasons, []);
   assertRejected(judge([change(SOURCE_TEST, before, after.replace("  expect(x).toBe(1);\n", ""))]), /assertion/);
   assertRejected(judge([change(SOURCE_TEST, before, after.replace('"a"', '"b"'))]), /deletes or renames/);
+});
+
+test("only a line the crew changed by removing a suppression may be put back, exactly", () => {
+  const before = 'it.skip("a", f);\nit.skip("b", () => {});\nit.skip("c", () => {});\nplain();\n';
+  const after = 'it("a", f);\nit("b", () => {});\nit("renamed", () => {});\nother();\n';
+  const pairs = new Map([[2, 2], [3, 3], [4, 4], [9, 0]]);
+  const restore = restorableLines(before, after, "a.test.ts", pairs);
+  assert.deepEqual(restore, [{ line: 2, now: 'it("b", () => {});', text: 'it.skip("b", () => {});' }]);
+  assert.equal(withRestored(after, restore), after.replace('it("b"', 'it.skip("b"'));
+  assert.equal(withRestored(after.replace("b", "changed"), restore), undefined);
 });
 
 test("test files are recognised by folder or name", () => {

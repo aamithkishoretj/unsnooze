@@ -12,10 +12,30 @@ export interface NewPullRequest {
   readonly body: string;
 }
 
+/** An open pull request of the crew, with the commits it goes from and to. */
+export interface CrewPullRequest extends PullRequest {
+  readonly branch: string;
+  readonly head: string;
+  readonly base: string;
+  readonly body: string;
+}
+
+interface ListedPullRequest extends PullRequest {
+  readonly body: string;
+  readonly headRefName: string;
+  readonly headRefOid: string;
+  readonly baseRefName: string;
+  readonly isCrossRepository: boolean;
+}
+
+const CREW_BRANCH = /^unsnooze\/\d{8}-\d{6}$/;
+
 export interface GitHub {
   push(repo: string, worktree: string, sha: string, branch: string): Promise<void>;
   /** The pull request for a branch, whatever its state. */
   find(repo: string, branch: string): Promise<PullRequest | undefined>;
+  /** The newest open pull request from one of the crew's own branches. */
+  newestOpen(repo: string): Promise<CrewPullRequest | undefined>;
   createDraft(request: NewPullRequest): Promise<void>;
   updateBody(repo: string, number: number, body: string): Promise<void>;
   markReady(repo: string, number: number): Promise<void>;
@@ -53,6 +73,23 @@ export class GhCli implements GitHub {
     const output = await this.#gh(["pr", "list", "--repo", fullName, "--head", branch, "--state", "all", "--json", "number,url"]);
     const [first] = JSON.parse(output) as PullRequest[];
     return first === undefined ? undefined : { number: first.number, url: first.url };
+  }
+
+  async newestOpen(repo: string): Promise<CrewPullRequest | undefined> {
+    const { fullName } = assertOwnedRepo(repo);
+    const fields = "number,url,body,headRefName,headRefOid,baseRefName,isCrossRepository";
+    const output = await this.#gh(["pr", "list", "--repo", fullName, "--state", "open", "--limit", "100", "--json", fields]);
+    let newest: ListedPullRequest | undefined;
+    for (const entry of JSON.parse(output) as ListedPullRequest[]) {
+      if (entry.isCrossRepository || !CREW_BRANCH.test(entry.headRefName)) continue;
+      // The run id in the branch is a date, so the last name is the newest.
+      if (newest === undefined || entry.headRefName > newest.headRefName) newest = entry;
+    }
+    if (newest === undefined) return undefined;
+    const { number, url, body, headRefName: branch, headRefOid: head, baseRefName } = newest;
+    const compare = `repos/${fullName}/compare/${baseRefName}...${head}`;
+    const base = (await this.#gh(["api", compare, "--jq", ".merge_base_commit.sha"])).trim();
+    return { number, url, body, branch, head, base };
   }
 
   async createDraft(request: NewPullRequest): Promise<void> {

@@ -2,6 +2,8 @@ import ts from "typescript";
 import type { FileChange } from "./git.ts";
 import { SCANNED_EXTENSIONS, scanSource, withoutSuppressions, type AlarmKind, type Suppression } from "./scanner.ts";
 
+import type { RestorableLine } from "./state.ts";
+
 /**
  * The doorman's reading of a diff. No model is involved: each rule is a comparison of the files before
  * and after. Running the target's checks, and the new test against the old code, happens in checks.ts.
@@ -22,7 +24,7 @@ export function isProtectedFile(path: string): boolean {
   );
 }
 
-/** Checks that a removal batch changed exactly the expected characters and nothing else. */
+/** Checks that a removal batch, or putting lines back, changed exactly the expected characters and nothing else. */
 export function judgeRemovals(changes: readonly FileChange[], expected: ReadonlyMap<string, string>): string[] {
   const reasons: string[] = [];
   const byPath = new Map(changes.map((change) => [change.path, change]));
@@ -32,9 +34,38 @@ export function judgeRemovals(changes: readonly FileChange[], expected: Readonly
   for (const [path, contents] of expected) {
     const change = byPath.get(path);
     if (change === undefined) reasons.push(`${path} is unchanged`);
-    else if (change.after !== contents) reasons.push(`${path} differs from the expected removals`);
+    else if (change.after !== contents) reasons.push(`${path} differs from the expected text`);
   }
   return reasons;
+}
+
+/**
+ * The one exception to "never add a suppression": lines where the crew itself switched one off. `pairs` maps
+ * a changed line to its old number. A line only counts when the removal is all that ever changed on it.
+ */
+export function restorableLines(before: string, after: string, path: string, pairs: ReadonlyMap<number, number>): RestorableLine[] {
+  const old = before.split("\n");
+  const current = after.split("\n");
+  const suppressions = scanSource(before, path);
+  const found: RestorableLine[] = [];
+  for (const [line, oldLine] of pairs) {
+    const text = old[oldLine - 1];
+    const now = current[line - 1];
+    const own = suppressions.filter((item) => item.line === oldLine);
+    if (text === undefined || now === undefined || own.length === 0) continue;
+    if (withoutSuppressions(before, own).split("\n")[oldLine - 1] === now && text !== now) found.push({ line, now, text });
+  }
+  return found;
+}
+
+/** The file with exactly those lines as they were, or undefined when they have changed since. */
+export function withRestored(source: string, restore: readonly RestorableLine[]): string | undefined {
+  const lines = source.split("\n");
+  for (const { line, now, text } of restore) {
+    if (lines[line - 1] !== now) return undefined;
+    lines[line - 1] = text;
+  }
+  return lines.join("\n");
 }
 
 export interface FixUnderReview {

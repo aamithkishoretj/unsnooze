@@ -52,17 +52,25 @@ export interface FileChange {
   readonly after: string | null;
 }
 
-/** The lines of each file that `head` added or changed since `base`, by their number in `head`. */
-export async function changedLines(cwd: string, base: string, head: string): Promise<Map<string, Set<number>>> {
+/**
+ * The lines of each file that `head` added or changed since `base`, by their number in `head`. Each comes
+ * with its number in `base`, or 0 when no single old line stands behind it.
+ */
+export async function changedLines(cwd: string, base: string, head: string): Promise<Map<string, Map<number, number>>> {
   const diff = await git(cwd, ["diff", "--unified=0", "--no-color", "--no-ext-diff", "--dst-prefix=b/", base, head]);
-  const changed = new Map<string, Set<number>>();
-  let lines = new Set<number>();
+  const changed = new Map<string, Map<number, number>>();
+  let lines = new Map<number, number>();
   for (const text of diff.split("\n")) {
     const file = /^\+\+\+ b\/(.*?)\t?$/.exec(text)?.[1];
-    if (file !== undefined) changed.set(file, (lines = new Set()));
-    const hunk = /^@@ -\S+ \+(\d+)(?:,(\d+))? @@/.exec(text);
+    if (file !== undefined) {
+      lines = new Map<number, number>();
+      changed.set(file, lines);
+    }
+    const hunk = /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/.exec(text);
     if (hunk === null) continue;
-    for (let i = 0; i < Number(hunk[2] ?? 1); i += 1) lines.add(Number(hunk[1]) + i);
+    const count = Number(hunk[4] ?? 1);
+    const sameSize = Number(hunk[2] ?? 1) === count;
+    for (let i = 0; i < count; i += 1) lines.set(Number(hunk[3]) + i, sameSize ? Number(hunk[1]) + i : 0);
   }
   return changed;
 }

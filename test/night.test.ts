@@ -3,16 +3,17 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { after, test } from "node:test";
 import type { FileTests, Problem, TestReport } from "../src/checks.ts";
 import type { Config, TargetConfig } from "../src/config.ts";
-import type { GitHub } from "../src/github.ts";
+import type { CrewPullRequest, GitHub } from "../src/github.ts";
 import { NightLog } from "../src/log.ts";
 import { Night, type CheckRunner, type Tools } from "../src/night.ts";
 import { scanSource, withoutSuppressions } from "../src/scanner.ts";
 import { composeMorning, toMarkdown } from "../src/morning.ts";
 import { newRun, RunStore, type GateReading, type RunState } from "../src/state.ts";
-import type { NewIssue } from "../src/sonar.ts";
+import type { NewIssue, Sonar } from "../src/sonar.ts";
 import type { TirionOutcome, TirionRequest } from "../src/tirion.ts";
 import { Crew, workTheNight } from "../src/workflow.ts";
 import { WorktreePool } from "../src/worktrees.ts";
@@ -118,13 +119,20 @@ class World {
   readonly madeReady: number[] = [];
   gate: GateReading["status"] = "passed";
   issues: NewIssue[] = [];
+  readonly bodies: string[] = [];
+  /** Set for a follow-up: the fork's address and the crew's open pull request on it. */
+  readonly crew: { readonly origin: string; readonly open: CrewPullRequest } | undefined;
+  sonar: Partial<Sonar> = {};
   clock = START.getTime();
   tirion: (request: TirionRequest) => TirionOutcome = obedientTirion;
 
-  constructor(name: string, stayOnDuty = false) {
+  constructor(name: string, stayOnDuty = false, crew?: World["crew"]) {
+    this.crew = crew;
     this.dir = join(root, name);
     this.config = { hours: 6, stayOnDuty, workDir: join(this.dir, "work"), runsDir: join(this.dir, "runs"), targets: [TARGET] };
-    RunStore.create(this.config.runsDir, newRun([REPO], START, 6));
+    const run = newRun([REPO], START, 6);
+    if (crew !== undefined) run.followUp = true;
+    RunStore.create(this.config.runsDir, run);
   }
 
   #tools(): Tools {
@@ -132,7 +140,8 @@ class World {
       push: (_repo, _worktree, sha) => Promise.resolve(void this.pushed.push(sha)),
       find: () => Promise.resolve(this.created.length > 0 ? { number: 1, url: "https://example.invalid/pull/1" } : undefined),
       createDraft: (request) => Promise.resolve(void this.created.push(request.branch)),
-      updateBody: () => Promise.resolve(),
+      newestOpen: () => Promise.resolve(this.crew?.open),
+      updateBody: (_repo, _number, body) => Promise.resolve(void this.bodies.push(body)),
       markReady: (_repo, number) => Promise.resolve(void this.madeReady.push(number)),
     };
     return {
@@ -144,9 +153,11 @@ class World {
       sonar: {
         issues: () => Promise.resolve([]),
         newIssues: () => Promise.resolve(this.issues),
+        repeatedCode: () => Promise.resolve([]),
         gate: (_project, _number, commit) => Promise.resolve({ at: "", commit, status: this.gate, detail: this.gate }),
+        ...this.sonar,
       },
-      pool: (target) => new WorktreePool(this.config.workDir, target, origin),
+      pool: (target) => new WorktreePool(this.config.workDir, target, this.crew?.origin ?? origin),
       checks: (_target, slot) => fakeChecks(join(this.config.workDir, "targets", "aamithkishoretj__sample", slot)),
       now: () => this.clock,
       sleep: (ms) => Promise.resolve(void (this.clock += ms)),
@@ -323,6 +334,193 @@ test("a crew that finishes early stays on duty: new issues are fixed and failed 
   const log = readFileSync(join(world.config.runsDir, state.runId, "night-shift.log"), "utf8");
   assert.match(log, /duty round 1 found: sample: passed, 1 new issues on changed lines, 1 failed Tirion calls to retry/);
   assert.match(log, /duty round 23 found: sample: passed, 0 new issues on changed lines, 0 failed/);
+});
+
+// Follow-up: the three real findings of the first full night, in small
+
+const ASLEEP: Readonly<Record<string, string>> = {
+  "package-lock.json": "{}\n",
+  "src/e.ts": "export const e = 1;\n",
+  "src/e.test.ts": 'describe.skip("e", async () => {\n  it("works", () => {\n    expect(e).toBe(1);\n  });\n});\n',
+  "src/f.ts": "export const f = 1;\n",
+  "src/f.test.ts": 'it.skip("one", () => {\n  expect(f).toBe(1);\n});\nit.skip("two", () => {\n  expect(f).toBe(1);\n});\n',
+  "src/g.ts": "export const g = 1;\n",
+};
+const WRITTEN = 'const run = new Function("return 1");\nit("g", () => {\n  expect(run()).toBe(1);\n});\n';
+const CREW_BRANCH = "unsnooze/20261223-034221";
+
+function crewFork(): NonNullable<World["crew"]> {
+  const fork = join(root, "crew-fork");
+  const commit = (message: string): string => {
+    git(fork, "add", ".");
+    git(fork, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "--quiet", "-m", message);
+    return git(fork, "rev-parse", "HEAD").trim();
+  };
+  for (const [path, contents] of Object.entries(ASLEEP)) write(join(fork, path), contents);
+  git(fork, "init", "--quiet", "--initial-branch=master");
+  git(fork, "config", "core.autocrlf", "false");
+  const base = commit("base");
+  git(fork, "switch", "--quiet", "-c", CREW_BRANCH);
+  for (const path of ["src/e.test.ts", "src/f.test.ts"]) write(join(fork, path), (ASLEEP[path] ?? "").replaceAll(".skip", ""));
+  write(join(fork, "src/g.test.ts"), WRITTEN);
+  const head = commit("crew");
+  git(fork, "switch", "--quiet", "master");
+  const open = { number: 1, url: "https://example.invalid/pull/1", body: "The night's own text.", branch: CREW_BRANCH, head, base };
+  return { origin: pathToFileURL(fork).href, open };
+}
+
+let fork: ReturnType<typeof crewFork> | undefined;
+
+/** A follow-up world whose SonarQube reads the commit it is asked about, one question late. */
+function followUpWorld(name: string): World {
+  fork ??= crewFork();
+  const world = new World(name, false, fork);
+  const seen = new Set<string>();
+  let analyzed = "";
+  const read = (file: string): string => showCommit(world, analyzed, file);
+  const issues = (): NewIssue[] => [
+    ...(read("src/e.test.ts").startsWith('describe("e", async') ? [{ key: "async", file: "src/e.test.ts", line: 1, message: "Remove async (S8785)" }] : []),
+    ...(read("src/g.test.ts").includes("new Function") ? [{ key: "code", file: "src/g.test.ts", line: 1, message: "Dynamic code (S1523)" }] : []),
+  ];
+  const repeats = (): boolean => !read("src/f.test.ts").includes(".skip");
+  world.sonar = {
+    newIssues: () => Promise.resolve(issues()),
+    repeatedCode: () => Promise.resolve(repeats() ? [{ file: "src/f.test.ts", lines: [1, 2, 3, 4, 5, 6] }] : []),
+    gate: (_project, _number, commit) => {
+      if (!seen.has(commit)) {
+        seen.add(commit);
+        return Promise.resolve({ at: "", commit, status: "unknown", detail: "not analysed yet" });
+      }
+      analyzed = commit;
+      const failing = [...(issues().length > 0 ? ["new_reliability_rating"] : []), ...(repeats() ? ["new_duplicated_lines_density"] : [])];
+      if (failing.length === 0) return Promise.resolve({ at: "", commit, status: "passed", detail: "quality gate passed" });
+      return Promise.resolve({ at: "", commit, status: "failed", detail: `quality gate failed: ${failing.join("; ")}`, failing });
+    },
+  };
+  world.tirion = followUpTirion;
+  return world;
+}
+
+function showCommit(world: World, commit: string, file: string): string {
+  return git(join(world.config.workDir, "targets", "aamithkishoretj__sample", "fix"), "show", `${commit}:${file}`);
+}
+
+function edit(request: TirionRequest, file: string, change: (source: string) => string): void {
+  const path = join(request.cwd, file);
+  writeFileSync(path, change(readFileSync(path, "utf8")));
+}
+
+function followUpTirion(request: TirionRequest): TirionOutcome {
+  if (request.role === "triage") {
+    const verdict = request.prompt.includes("File: src/f.test.ts") ? "restore" : "fix";
+    return { kind: "ok", text: JSON.stringify({ verdict, reason: "because", files: [] }) };
+  }
+  if (request.prompt.startsWith("Put these lines of")) edit(request, "src/f.test.ts", (source) => source.replaceAll('it("', 'it.skip("'));
+  else if (request.prompt.includes("File: src/e.test.ts")) edit(request, "src/e.test.ts", (source) => source.replace("async ", ""));
+  else edit(request, "src/g.test.ts", (source) => source.replace('new Function("return 1")', "() => 1"));
+  return { kind: "ok", text: "done" };
+}
+
+function assertFollowedUp(world: World, label: string): void {
+  const [target] = world.state().targets;
+  assert.ok(target?.headSha !== undefined && world.crew !== undefined);
+  assert.deepEqual(target.alarms.map((alarm) => alarm.status), ["fixed", "fixed", "left"], label);
+  assert.deepEqual(target.problems, [], label);
+  assert.equal(target.branch, CREW_BRANCH, label);
+  assert.equal(target.pushedSha, target.headSha, label);
+  assert.equal(target.rounds, 1, label);
+  assert.equal(target.gate?.status, "passed", label);
+  assert.deepEqual(world.created, [], `${label}: no second pull request`);
+  assert.equal(showCommit(world, target.headSha, "src/f.test.ts"), ASLEEP["src/f.test.ts"], label);
+  const fix = join(world.config.workDir, "targets", "aamithkishoretj__sample", "fix");
+  const commits = git(fix, "log", "--reverse", "--format=%s", `${world.crew.open.head}..refs/heads/${CREW_BRANCH}`).trim().split("\n");
+  assert.deepEqual(commits, ["Fix a SonarQube issue in e.test.ts", "Fix a SonarQube issue in g.test.ts", "Put suppressions back in f.test.ts"], label);
+}
+
+let followUpSteps: string[] = [];
+
+test("a follow-up fixes issues, puts repeated tests back to sleep, and marks the pull request ready", async () => {
+  const world = followUpWorld("follow-up");
+  const seen: string[] = [];
+  assert.equal(await world.process((step) => void seen.push(step ?? "")), "done");
+  followUpSteps = [...new Set(seen.filter(Boolean))];
+  assertFollowedUp(world, "uninterrupted");
+  assert.deepEqual(world.madeReady, [1]);
+  assert.match(world.bodies.at(-1) ?? "", /^The night's own text\.[\s\S]*suppression put back/);
+  const state = world.state();
+  assert.equal(state.duty?.length, 2);
+  const report = toMarkdown(composeMorning(state));
+  assert.match(report, /SonarQube issues fixed \(2\)/);
+  assert.match(report, /the crew put 2 of its own removals back: because/);
+});
+
+test("a follow-up killed during a round resumes there and pushes every commit once", async () => {
+  const wanted = [/follow-up round 1/, /^Triage: reading alarm 3/, /^Fixer: putting back/, /^Doorman: checking the restore/, /^Doorman: committing 3/, /pushing/];
+  const kills = wanted.flatMap((pattern) => {
+    const step = followUpSteps.find((name) => pattern.test(name));
+    assert.ok(step, String(pattern));
+    return ["start", "end"].map((when) => ({ step, when }));
+  });
+  const worker = async (): Promise<void> => {
+    for (let kill = kills.shift(); kill !== undefined; kill = kills.shift()) {
+      const { step, when } = kill;
+      const label = `killed at the ${when} of "${step}"`;
+      const world = followUpWorld(`follow-up-kill-${kills.length}`);
+      let running = false;
+      const outcome = await world.process((current) => {
+        if (current !== step) return running ? "before" : undefined;
+        running = true;
+        return when === "start" ? "after" : undefined;
+      });
+      assert.equal(outcome, "killed", label);
+      assert.equal(await world.process(), "done", label);
+      assertFollowedUp(world, label);
+      assert.ok(world.asked.length <= (/^(?:Triage|Fixer)/.test(step) ? 7 : 6), `${label}: ${world.asked.join()}`);
+    }
+  };
+  await Promise.all(Array.from({ length: 6 }, worker));
+});
+
+test("a follow-up that cannot satisfy the gate keeps the draft and names the condition", async () => {
+  const world = followUpWorld("follow-up-stuck");
+  world.tirion = (request) => {
+    if (request.role === "triage" && !request.prompt.includes("File: src/f.test.ts")) {
+      return { kind: "ok", text: JSON.stringify({ verdict: "leave", reason: "too risky", files: [] }) };
+    }
+    const outcome = followUpTirion(request);
+    // Puts one more test to sleep than the crew ever woke.
+    if (request.role === "fixer") edit(request, "src/g.test.ts", (source) => source.replace('it("', 'it.skip("'));
+    return outcome;
+  };
+  assert.equal(await world.process(), "done");
+  const state = world.state();
+  const [target] = state.targets;
+  assert.deepEqual(target?.alarms.map((alarm) => alarm.status), ["left", "left", "left"]);
+  assert.match(target?.rejections[0]?.reasons.join() ?? "", /touches src\/g\.test\.ts/);
+  assert.deepEqual([world.pushed, world.madeReady], [[], []]);
+  const needsYou = composeMorning(state).sections[0]?.items[0];
+  assert.match(needsYou?.text ?? "", /quality gate failed/);
+  assert.match(needsYou?.notes?.join("\n") ?? "", /new_reliability_rating; new_duplicated_lines_density[\s\S]*Left because: too risky/);
+});
+
+test("a follow-up stops after three rounds", async () => {
+  const world = followUpWorld("follow-up-rounds");
+  let commit = "";
+  world.sonar = {
+    gate: (_project, _number, asked) => {
+      commit = asked;
+      return Promise.resolve({ at: "", commit, status: "failed", detail: "quality gate failed", failing: [] });
+    },
+    newIssues: () => Promise.resolve([{ key: commit, file: "src/g.test.ts", line: 1, message: "Again (S1)" }]),
+  };
+  world.tirion = (request) => {
+    if (request.role === "fixer") edit(request, "src/g.test.ts", (source) => `// Better.\n${source}`);
+    return { kind: "ok", text: JSON.stringify({ verdict: "fix", reason: "because", files: [] }) };
+  };
+  assert.equal(await world.process(), "done");
+  assert.equal(world.state().targets[0]?.rounds, 3);
+  assert.equal(world.pushed.length, 3);
+  assert.deepEqual(world.madeReady, []);
 });
 
 test("a sloppy batch is split after two mismatches, and bad fixes stop after two attempts", async () => {
