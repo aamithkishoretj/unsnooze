@@ -69,6 +69,9 @@ node src/cli.ts run --only aamithkishoretj/excalidraw --max-alarms 4 --hours 1
 # A full night.
 node src/cli.ts run
 
+# Go back to the crew's newest open pull requests and answer SonarQube.
+node src/cli.ts follow-up
+
 # Write the newest run's report again.
 node src/cli.ts report
 ```
@@ -76,6 +79,8 @@ node src/cli.ts report
 `npm run unsnooze` does the same and also reads `.env`. Keep the computer awake and plugged in, and start unsnooze in your own terminal, not inside an agent's session.
 
 When every alarm has its answer before the hours are over, the crew stays on duty. Every 15 minutes it reads SonarQube on its pull requests, sends new issues on lines it changed through triage, fixer and doorman, and retries Tirion calls that failed. Each round is logged, also when it finds nothing. Set `stayOnDuty` to `false` in the config to go home early.
+
+SonarQube may only answer after a night is over. `follow-up` finds the crew's newest open pull request on each fork and sends new issues, and repeated code that fails the gate, through triage, fixer and doorman. It pushes to the same branch and waits up to 15 minutes for SonarQube to read that commit, for at most three rounds. When the gate passes, the pull request leaves draft. Otherwise it stays a draft and the report names the failing conditions. The crew may put a suppression back only where it removed that suppression itself, character for character, and the report says why. A follow-up takes at most two hours unless `--hours` says otherwise.
 
 Each run has a folder, `runs/<run-id>/`:
 
@@ -94,6 +99,7 @@ The log, handoffs and `morning-report.md` of real runs are meant to be committed
 |---|---|---|
 | [20261223-014917](runs/20261223-014917/morning-report.md) | **A rehearsal, not a full night:** 22 minutes, limited to 6 of Excalidraw's 126 alarms, with the process killed once on purpose | 2 suppressions replaced by proper types, 4 left snoozed, no bugs fixed |
 | [20261223-034221](runs/20261223-034221/morning-report.md) | **The 6-hour unattended run:** 6 h 10 min on both forks, started by a timer at 03:42 | 174 alarms: 31 switched off, 1 bug fixed, 15 replaced by proper types, 127 left snoozed. The doorman turned away 20 attempts |
+| [20261223-175354](runs/20261223-175354/morning-report.md) | **A follow-up, not part of the 6-hour run:** 28 minutes on that run's two pull requests, started by hand later the same day | 2 SonarQube issues fixed, 1 left for a person. Excalidraw's gate went from failed to passed; Uptime Kuma's still fails |
 
 The 6-hour run's files are committed exactly as it wrote them: [log](runs/20261223-034221/night-shift.log), [handoffs](runs/20261223-034221/handoffs.jsonl), and the report as [Markdown](runs/20261223-034221/morning-report.md) and [HTML](runs/20261223-034221/morning-report.html). What to know when reading them:
 
@@ -101,6 +107,12 @@ The 6-hour run's files are committed exactly as it wrote them: [log](runs/202612
 - **Uptime Kuma's setup had help.** Its `better-sqlite3` module had been built for the wrong Node.js version and was rebuilt by hand before the run. unsnooze has since been fixed to install it correctly itself.
 - **Only 17 of Uptime Kuma's 48 alarms could be tried.** The report gives the reason for each of the others.
 - **The last 2.5 hours were duty rounds.** The alarms were done by 07:16. After that, the crew looked for new SonarQube results and failed calls every 15 minutes.
+
+### How the crew answered SonarQube
+
+SonarQube first analyzed the two pull requests after the 6-hour run had ended, and both failed the gate. A person then started `follow-up` by hand, and from there the crew worked alone: it read the findings, removed a wrong `async` from a test suite, moved repeated test steps into a helper, pushed both fixes and waited for the new analysis. [Excalidraw's pull request 2](https://github.com/aamithkishoretj/excalidraw/pull/2) passed after one round and was marked ready for review; the [log](runs/20261223-175354/night-shift.log) shows every step.
+
+[Uptime Kuma's pull request 1](https://github.com/aamithkishoretj/uptime-kuma/pull/1) **still fails the gate** and stays a draft. SonarQube flags a test the crew wrote, because it runs code with `new Function` (S1523). Triage left it on purpose: the test only runs the repo's own `StatusPage.vue` script, and loading it another way would be a larger, riskier change. A person has to decide.
 
 ## When things go wrong
 

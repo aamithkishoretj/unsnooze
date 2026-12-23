@@ -24,6 +24,13 @@ export type AlarmStatus =
   /** Final: left as it was, with a reason. */
   | "left";
 
+/** A line the crew itself changed by switching a suppression off, and how it read before. */
+export interface RestorableLine {
+  readonly line: number;
+  readonly now: string;
+  readonly text: string;
+}
+
 export interface Alarm {
   /** Position in the target, from 1. */
   readonly n: number;
@@ -38,6 +45,10 @@ export interface Alarm {
   complaint?: string;
   /** Why it was left, or why triage chose to fix it. */
   reason?: string;
+  /** For a sonar-issue: the crew's own removals behind it, which may be put back. */
+  readonly restore?: readonly RestorableLine[];
+  /** Triage chose to put them back. */
+  putBack?: boolean;
   /** Other source files triage lets the fix touch. */
   files?: string[];
   /** Real fix attempts. Usage limits and provider failures never add to it. */
@@ -70,11 +81,13 @@ export interface GateReading {
   /** "not-analyzed": SonarQube has never analysed the project, so waiting for a result is pointless. */
   readonly status: "passed" | "failed" | "unknown" | "not-analyzed";
   readonly detail: string;
+  /** The metrics of the conditions that fail. */
+  readonly failing?: readonly string[];
 }
 
 /** The fixer's finished work, kept as a git tree so a crash cannot lose or change it before the doorman rules. */
 export interface Candidate {
-  readonly kind: "removal" | "fix";
+  readonly kind: "removal" | "fix" | "restore";
   readonly alarms: readonly number[];
   readonly head: string;
   readonly tree: string;
@@ -84,13 +97,14 @@ export interface Candidate {
 export interface CommitIntent {
   readonly parent: string;
   readonly alarms: readonly number[];
-  readonly outcome: "removed" | "fixed";
+  /** "left" when a suppression was put back. */
+  readonly outcome: "removed" | "fixed" | "left";
   readonly proof?: string;
 }
 
 export interface TargetState {
   readonly repo: string;
-  readonly branch: string;
+  branch: string;
   status: "waiting" | "working" | "finished";
   baseSha?: string;
   /** The last accepted commit, or the base when there is none. */
@@ -120,6 +134,12 @@ export interface TargetState {
   gate?: GateReading;
   /** True once the pull request was taken out of draft. */
   markedReady?: boolean;
+  /** Follow-up: the pull request's text before this run. */
+  body?: string;
+  /** Follow-up: rounds of fixes started on this pull request. */
+  rounds?: number;
+  /** Follow-up: nothing more to do on this pull request. */
+  followedUp?: boolean;
   /** Anything a person has to look at. */
   problems: string[];
 }
@@ -161,6 +181,8 @@ export interface RunState {
   limits: LimitWait[];
   interruptions: Interruption[];
   duty?: DutyRound[];
+  /** True when this run goes back to open pull requests instead of scanning for alarms. */
+  followUp?: boolean;
   /** Set while model calls wait for a usage limit or a provider problem to pass. */
   modelRetryAt?: string;
 }

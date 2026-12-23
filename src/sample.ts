@@ -68,6 +68,7 @@ export function sampleGitHub(): GitHub {
   return {
     push: () => Promise.resolve(),
     find: () => Promise.resolve(created ? { number: 1, url: "https://example.invalid/sample/pull/1" } : undefined),
+    newestOpen: () => Promise.resolve(undefined),
     createDraft: () => Promise.resolve(void (created = true)),
     updateBody: () => Promise.resolve(),
     markReady: () => Promise.resolve(),
@@ -77,6 +78,7 @@ export function sampleGitHub(): GitHub {
 export const sampleSonar: Sonar = {
   issues: () => Promise.resolve([]),
   newIssues: () => Promise.resolve([]),
+  repeatedCode: () => Promise.resolve([]),
   gate: (_project, _pullRequest, commit) =>
     Promise.resolve({ at: new Date().toISOString(), commit, status: "not-analyzed", detail: "SonarQube has not analyzed this: the sample never leaves this computer" }),
 };

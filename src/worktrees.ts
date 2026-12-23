@@ -51,6 +51,15 @@ export class WorktreePool {
     return (await git(this.#repo, ["rev-parse", "FETCH_HEAD"])).trim();
   }
 
+  /** Makes sure the clone has one commit of the fork. */
+  async fetchCommit(sha: string): Promise<void> {
+    try {
+      await git(this.#repo, ["cat-file", "-e", `${sha}^{commit}`]);
+    } catch {
+      await git(this.#repo, ["fetch", "--depth", "1", "--no-tags", this.#cloneUrl, sha], INSTALL_TIMEOUT_MS);
+    }
+  }
+
   /** Makes both worktrees exist at `sha` with their dependencies installed. */
   async prepare(sha: string, say: (message: string) => void): Promise<void> {
     await git(this.#repo, ["worktree", "prune"]);

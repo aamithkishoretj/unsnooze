@@ -2,7 +2,7 @@ import { join } from "node:path";
 import { writeFileAtomic } from "./atomic-file.ts";
 import { hideHome } from "./log.ts";
 import { openAlarms } from "./night.ts";
-import { inline, isBugFix, isTypeFix, shortReason } from "./report.ts";
+import { inline, isBugFix, isIssueFix, isTypeFix, shortReason } from "./report.ts";
 import type { Alarm, RunState, RunStore, TargetState } from "./state.ts";
 
 /**
@@ -48,9 +48,11 @@ function plural(count: number, noun: string): string {
 
 function where(target: TargetState, alarm: Alarm): Item {
   const path = alarm.file.split("/").map(encodeURIComponent).join("/");
+  // SonarQube reads the crew's own commits. Everything else was numbered on the untouched code.
+  const commit = alarm.kind === "sonar-issue" ? target.headSha : target.baseSha;
   return {
     text: `${target.repo.split("/")[1] ?? target.repo}: ${alarm.file}:${alarm.line} (${alarm.kind})`,
-    ...(target.baseSha === undefined ? {} : { href: `https://github.com/${target.repo}/blob/${target.baseSha}/${path}#L${alarm.line}` }),
+    ...(commit === undefined ? {} : { href: `https://github.com/${target.repo}/blob/${commit}/${path}#L${alarm.line}` }),
   };
 }
 
@@ -73,6 +75,15 @@ function byReason(target: TargetState, alarms: readonly Alarm[]): Item[] {
     }));
 }
 
+/** Which conditions fail, and what the crew could not solve about them. */
+function gateNotes(target: TargetState, status: string | undefined): string[] {
+  const detail = target.gate?.detail ?? "the gate was never read";
+  if (status === "passed") return [];
+  if (status !== "failed") return [`Last answer: ${detail}`];
+  const left = target.alarms.filter((alarm) => alarm.kind === "sonar-issue" && alarm.status === "left" && alarm.commit === undefined);
+  return [detail, ...left.map((alarm) => `${alarm.file}:${alarm.line} ${alarm.text}. Left because: ${shortReason(alarm.reason ?? "")}`)];
+}
+
 function needsYou(state: RunState, target: TargetState): Item[] {
   const items: Item[] = [];
   const { pullRequest, gate } = target;
@@ -87,7 +98,7 @@ function needsYou(state: RunState, target: TargetState): Item[] {
     items.push({
       text: `${text}: ${target.repo} #${pullRequest.number}`,
       href: pullRequest.url,
-      ...(current?.status === "passed" || current?.status === "failed" ? {} : { notes: [`Last answer: ${gate?.detail ?? "the gate was never read"}`] }),
+      notes: gateNotes(target, current?.status),
     });
   }
   if (target.headSha !== undefined && target.headSha !== target.baseSha && target.headSha !== target.pushedSha) {
@@ -107,7 +118,8 @@ export function composeMorning(state: RunState): Morning {
   const bugs = all.filter(isBugFix).length;
   const types = all.filter(isTypeFix).length;
   const left = withStatus("left");
-  const open = all.length - removed - bugs - types - left;
+  const issues = all.filter(isIssueFix).length;
+  const open = all.length - removed - bugs - types - issues - left;
   const duty = state.duty ?? [];
   const end = state.finishedAt ?? state.savedAt;
   const waits = state.limits.filter((limit) => limit.limit !== "provider");
@@ -117,7 +129,7 @@ export function composeMorning(state: RunState): Morning {
   const greeting =
     state.finishedAt === undefined
       ? "The night shift stopped before the end. This is what it had saved."
-      : removed + bugs + types === 0
+      : removed + bugs + types + issues === 0
         ? "Good morning. Nobody switched anything off, but everybody was very busy."
         : "Good morning. Some of these alarms had been ringing for nobody.";
   const sections: Section[] = [
@@ -146,6 +158,18 @@ export function composeMorning(state: RunState): Morning {
         })),
       ),
     },
+    ...(issues === 0
+      ? []
+      : [
+          {
+            title: "SonarQube issues fixed",
+            count: issues,
+            empty: "",
+            items: each(state, (target) =>
+              target.alarms.filter(isIssueFix).map((alarm) => ({ ...where(target, alarm), notes: [alarm.text, shortReason(alarm.reason ?? ""), `Proof: ${alarm.proof ?? ""}`] })),
+            ),
+          },
+        ]),
     {
       title: "Turned away by the doorman",
       count: rejections,
@@ -196,10 +220,10 @@ export function composeMorning(state: RunState): Morning {
       ? []
       : [
           {
-            title: "Duty rounds after the work was done",
+            title: state.followUp === true ? "Follow-up rounds" : "Duty rounds after the work was done",
             count: duty.length,
             empty: "",
-            items: [{ text: "One look at SonarQube and at failed calls every 15 minutes", notes: duty.map((round) => `${time(round.at)} ${round.found}`) }],
+            items: [{ text: state.followUp === true ? "SonarQube's answer, and what the crew did with it" : "One look at SonarQube and at failed calls every 15 minutes", notes: duty.map((round) => `${time(round.at)} ${round.found}`) }],
           },
         ]),
     ...(outages.length === 0
@@ -221,7 +245,7 @@ export function composeMorning(state: RunState): Morning {
   return {
     clock: time(end),
     greeting,
-    summary: `Run ${state.runId}, ${duration(state.startedAt, end)}. ${plural(all.length, "alarm")} found: ${removed} switched off, ${plural(bugs, "bug")} fixed, ${types} replaced by proper types, ${left} left snoozed, ${open} not finished.`,
+    summary: `Run ${state.runId}, ${duration(state.startedAt, end)}. ${plural(all.length, "alarm")} found: ${removed} switched off, ${plural(bugs, "bug")} fixed, ${types} replaced by proper types, ${issues === 0 ? "" : `${plural(issues, "SonarQube issue")} fixed, `}${left} left snoozed, ${open} not finished.`,
     sections,
   };
 }

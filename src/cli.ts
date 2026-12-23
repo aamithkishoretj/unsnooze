@@ -24,6 +24,7 @@ import { WorktreePool } from "./worktrees.ts";
 const USAGE = `unsnooze: an overnight crew for suppressed warnings
 
   node src/cli.ts run      start a night, or resume the one that stopped
+  node src/cli.ts follow-up  go back to the crew's newest open pull requests and answer SonarQube
   node src/cli.ts sample   try the whole crew on a tiny local repo with the real Tirion; nothing is pushed
   node src/cli.ts report   write the morning report of the newest run again
 
@@ -38,6 +39,7 @@ Options
 
 const MAX_RESTARTS = 5;
 const RESTART_PAUSE_MS = 10_000;
+const FOLLOW_UP_HOURS = 2;
 const SELF = fileURLToPath(import.meta.url);
 
 function toolsFor(config: Config, sampleOrigin: string | undefined): Tools {
@@ -150,11 +152,16 @@ async function preflight(config: Config, isSample: boolean): Promise<string[]> {
   return problems;
 }
 
-async function run(config: Config, startNew: boolean): Promise<number> {
+async function run(config: Config, startNew: boolean, followUp = false): Promise<number> {
   // One lock for everything this user runs, the sample included.
   const lock = await takeLock();
   try {
     const unfinished = startNew ? undefined : RunStore.unfinished(config.runsDir);
+    if (unfinished !== undefined && (unfinished.state.followUp === true) !== followUp) {
+      const command = followUp ? "run" : "follow-up";
+      console.error(`Not started: run ${unfinished.state.runId} never finished. Resume it with "${command}", or add --new to leave it behind.`);
+      return 2;
+    }
     if (unfinished !== undefined) return await supervise(unfinished.dir);
     const problems = await preflight(config, config.targets.every((target) => target.repo === SAMPLE_REPO));
     if (problems.length > 0) {
@@ -162,6 +169,7 @@ async function run(config: Config, startNew: boolean): Promise<number> {
       return 2;
     }
     const state = newRun(config.targets.map((target) => target.repo), new Date(), config.hours);
+    if (followUp) state.followUp = true;
     // Saved before the state, so a run that exists always has its config.
     writeFileAtomic(join(config.runsDir, state.runId, "config.json"), `${JSON.stringify(config, null, 2)}\n`);
     return await supervise(RunStore.create(config.runsDir, state).dir);
@@ -206,6 +214,8 @@ async function main(): Promise<number> {
   switch (command) {
     case "run":
       return run(config, values.new);
+    case "follow-up":
+      return run({ ...config, stayOnDuty: false, hours: values.hours === undefined ? FOLLOW_UP_HOURS : config.hours }, values.new, true);
     case "sample":
       return run(sampleConfig(config), values.new);
     case "report": {
