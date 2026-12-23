@@ -17,9 +17,20 @@ const PASSED_ENV = new Set(
 /** Never handed to a subprocess, not even when a caller asks. */
 const NEVER_PASSED = new Set(["SONAR_TOKEN", "ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"]);
 
+/** Puts a folder in front of PATH, whatever the variable's spelling: Windows says "Path". */
+function putFirstOnPath(env: Record<string, string>, folder: string, windows: boolean): void {
+  const keys = Object.keys(env).filter((key) => (windows ? key.toUpperCase() : key) === "PATH");
+  const current = env[keys.at(-1) ?? "PATH"];
+  // Two spellings of one variable would leave it to Windows which one counts.
+  for (const key of keys) delete env[key];
+  env.PATH = current ? `${folder}${windows ? ";" : ":"}${current}` : folder;
+}
+
 export function subprocessEnv(
   extra: Readonly<Record<string, string>> = {},
   source: NodeJS.ProcessEnv = process.env,
+  firstOnPath?: string,
+  windows: boolean = process.platform === "win32",
 ): Record<string, string> {
   const env: Record<string, string> = {};
   for (const [key, value] of Object.entries(source)) {
@@ -28,6 +39,7 @@ export function subprocessEnv(
   for (const [key, value] of Object.entries(extra)) {
     if (!NEVER_PASSED.has(key.toUpperCase())) env[key] = value;
   }
+  if (firstOnPath !== undefined) putFirstOnPath(env, firstOnPath, windows);
   return env;
 }
 
@@ -38,6 +50,8 @@ export interface RunOptions {
   readonly input?: string;
   /** Added on top of the allowlisted environment. */
   readonly env?: Readonly<Record<string, string>>;
+  /** A folder whose programs win over everything else on PATH. */
+  readonly firstOnPath?: string | undefined;
 }
 
 export interface RunResult {
@@ -78,7 +92,7 @@ export function runProcess(argv: readonly string[], options: RunOptions): Promis
   const child: ChildProcess = spawn(
     process.execPath,
     ["--disable-warning=ExperimentalWarning", LEASH, ...argv],
-    { cwd: options.cwd, env: subprocessEnv(options.env), stdio: ["pipe", "pipe", "pipe", "ipc"], windowsHide: true },
+    { cwd: options.cwd, env: subprocessEnv(options.env, process.env, options.firstOnPath), stdio: ["pipe", "pipe", "pipe", "ipc"], windowsHide: true },
   );
   const stdout = collect(child.stdout);
   const stderr = collect(child.stderr);

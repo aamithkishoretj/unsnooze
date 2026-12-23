@@ -1,6 +1,6 @@
 import { globSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
-import { resolveCommand, type TargetConfig } from "./config.ts";
+import { nodeFolder, resolveCommand, type TargetConfig } from "./config.ts";
 import { runProcess, type RunResult } from "./process.ts";
 import type { AnyKind } from "./state.ts";
 import type { ProcessRunner } from "./tirion.ts";
@@ -106,7 +106,12 @@ export class Checks {
     for (const [key, value] of Object.entries(this.#target.env ?? {})) {
       env[key] = value.replaceAll("{worktree}", this.#worktree);
     }
-    return this.#run(resolveCommand(command, this.#target), { cwd: this.#worktree, timeoutMs, env });
+    return this.#run(resolveCommand(command, this.#target), {
+      cwd: this.#worktree,
+      timeoutMs,
+      env,
+      firstOnPath: nodeFolder(this.#target),
+    });
   }
 
   /** Lints the given files, or everything. `covered` lists the files ESLint really looked at. */

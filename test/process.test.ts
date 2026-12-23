@@ -83,6 +83,13 @@ test("killing unsnooze takes its running command down too", async (t) => {
   await waitUntil("the grandchild stops", () => !isAlive(pid));
 });
 
+test("a folder can be put first on PATH, on Windows and Linux", () => {
+  assert.deepEqual(subprocessEnv({}, { Path: "C:\\a;C:\\b" }, "C:\\node", true), { PATH: "C:\\node;C:\\a;C:\\b" });
+  assert.deepEqual(subprocessEnv({ PATH: "C:\\c" }, { Path: "C:\\a" }, "C:\\node", true), { PATH: "C:\\node;C:\\c" });
+  assert.deepEqual(subprocessEnv({}, { PATH: "/usr/bin:/bin" }, "/opt/node/bin", false), { PATH: "/opt/node/bin:/usr/bin:/bin" });
+  assert.deepEqual(subprocessEnv({}, {}, "/opt/node/bin", false), { PATH: "/opt/node/bin" });
+});
+
 test("tokens and API keys never reach a subprocess", () => {
   const source = { PATH: "/bin", Path: "C:\\bin", SONAR_TOKEN: "s", GH_TOKEN: "g", ANTHROPIC_API_KEY: "a", NODE_OPTIONS: "--require x" };
   const env = subprocessEnv({ CI: "true", SONAR_TOKEN: "s", Anthropic_Api_Key: "a" }, source);

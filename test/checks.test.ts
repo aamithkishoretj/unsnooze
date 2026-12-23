@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { delimiter, dirname, join } from "node:path";
 import { test, type TestContext } from "node:test";
 import { CheckError, Checks } from "../src/checks.ts";
 import { parseConfig, type TargetConfig } from "../src/config.ts";
@@ -54,6 +54,19 @@ test("real ESLint and node:test results are read correctly on the sample repo", 
   assert.equal(broken.files.get(file)?.broken, true);
   assert.equal(broken.files.get("test/grade.test.js")?.broken, false);
   assert.ok(((await checks.tests([file])).files.get(file)?.failed ?? 0) > 0);
+});
+
+test("checks find the target's own Node.js first on PATH", async (t) => {
+  const dir = tempDir(t);
+  const oldPath = process.env.PATH ?? "";
+  t.after(() => (process.env.PATH = oldPath));
+  process.env.PATH = join(dir, "system-node") + delimiter + oldPath;
+  // Plays a type checker that reports the first PATH folder as its error.
+  writeFileSync(join(dir, "tsc.cjs"), 'console.log("a.ts(1,1): error TS1: " + process.env.PATH.split(require("node:path").delimiter)[0]);\n');
+  const target = { ...sampleTarget(dir), types: { command: ["node", "tsc.cjs"] } };
+  const first = async (config: TargetConfig): Promise<string> => (await new Checks(config, dir, join(dir, "scratch")).types())[0]?.message ?? "";
+  assert.equal(await first({ ...target, node: process.execPath }), `a.ts:1 error TS1: ${dirname(process.execPath)}`);
+  assert.match(await first(target), /system-node$/);
 });
 
 function faked(t: TestContext, target: Partial<TargetConfig>, stdout: string, code: number): Checks {

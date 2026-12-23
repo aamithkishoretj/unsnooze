@@ -110,6 +110,14 @@ function npmCli(node: string): string {
   return candidates.find((path) => existsSync(path)) ?? fail(`npm was not found next to ${node}`);
 }
 
+/**
+ * The folder of a target's own Node.js. It goes first on PATH for everything the target runs: npm's
+ * install scripts and tools started by name look up "node" there, and must not find another version.
+ */
+export function nodeFolder(target: Pick<TargetConfig, "node">): string | undefined {
+  return target.node === undefined ? undefined : dirname(target.node);
+}
+
 /** "node" and "npm" become real programs, so no .cmd file and no shell is ever needed. */
 export function resolveCommand(command: readonly string[], target: Pick<TargetConfig, "node">): string[] {
   const node = target.node ?? process.execPath;

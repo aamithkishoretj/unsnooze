@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { isAbsolute, join } from "node:path";
 import { writeFileAtomic } from "./atomic-file.ts";
-import { resolveCommand, type TargetConfig } from "./config.ts";
+import { nodeFolder, resolveCommand, type TargetConfig } from "./config.ts";
 import { git } from "./git.ts";
 import { assertOwnedRepo, pushUrl } from "./owner-guard.ts";
 import { runProcess } from "./process.ts";
@@ -78,8 +78,12 @@ export class WorktreePool {
   async #install(slot: Slot, say: (message: string) => void): Promise<void> {
     const cwd = this.path(slot);
     const marker = join(this.dir, `${slot}.installed`);
+    const { install, node } = this.#target;
+    // Installs from before the target's own Node.js came first on PATH may hold modules built for another
+    // version. The extra entry makes their marker outdated, so they are done again.
+    const recipe = node === undefined ? [install, ""] : [install, node, "node first on PATH"];
     const wanted = createHash("sha256")
-      .update(JSON.stringify([this.#target.install, this.#target.node ?? ""]))
+      .update(JSON.stringify(recipe))
       .update(readFileSync(join(cwd, this.#target.lockfile)))
       .digest("hex");
     if (existsSync(marker) && readFileSync(marker, "utf8") === wanted) return;
@@ -88,6 +92,7 @@ export class WorktreePool {
       cwd,
       timeoutMs: INSTALL_TIMEOUT_MS,
       env: { CI: "true", HUSKY: "0" },
+      firstOnPath: nodeFolder(this.#target),
     });
     if (result.code !== 0) {
       const output = `${result.stdout}\n${result.stderr}`.trim().slice(-800);

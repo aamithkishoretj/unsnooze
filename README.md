@@ -32,7 +32,28 @@ You need Node.js 22.18 or newer, git with a name and email set, the [GitHub CLI]
 2. Sign in: `gh auth login`, `gh auth setup-git`, and Tirion with your Claude plan.
 3. Turn off extra usage in your Claude account. unsnooze treats any response billed past the plan as a limit, but it only learns about it after the response.
 4. Fork each target, import it in SonarQube Cloud with Automatic Analysis on, and let the first analysis finish.
-5. List the targets in `unsnooze.config.json`. Commands are argument arrays, and `node` in a target points to another Node.js when it needs one. The shipped Uptime Kuma entry expects a portable Node.js 26 at `work/node-26/node.exe`; on Linux, change that to `work/node-26/bin/node`.
+5. List the targets in `unsnooze.config.json`. Commands are argument arrays, and `node` in a target points to another Node.js when it needs one. That Node.js then comes first on PATH for the target's install and checks.
+6. Get Node.js 26 for Uptime Kuma, which needs 26.2 or newer. It is not in this repo, so a fresh clone has to download it. To skip this step, leave Uptime Kuma out with `--only aamithkishoretj/excalidraw`.
+
+   Windows, in PowerShell from the repo's folder:
+
+   ```powershell
+   New-Item -ItemType Directory work\node-26
+   curl.exe -fL -o work\node-26.zip https://nodejs.org/dist/v26.15.1/node-v26.15.1-win-x64.zip
+   tar.exe -xf work\node-26.zip -C work\node-26 --strip-components 1
+   work\node-26\node.exe --version
+   ```
+
+   Linux on x64:
+
+   ```sh
+   mkdir -p work/node-26
+   curl -fL -o work/node-26.tar.xz https://nodejs.org/dist/v26.15.1/node-v26.15.1-linux-x64.tar.xz
+   tar -xf work/node-26.tar.xz -C work/node-26 --strip-components 1
+   work/node-26/bin/node --version
+   ```
+
+   The last command should print `v26.15.1`. On Linux, also change `node` in the Uptime Kuma entry of `unsnooze.config.json` to `work/node-26/bin/node`. The checksums are in [SHASUMS256.txt](https://nodejs.org/dist/v26.15.1/SHASUMS256.txt).
 
 The only account unsnooze may push to is fixed in `src/owner-guard.ts`. Change it there to use your own.
 
