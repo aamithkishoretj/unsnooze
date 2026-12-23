@@ -1,0 +1,49 @@
+2026-12-23T17:54:01+05:30  Night shift: run 20261223-175354 starts, until 23/12/2026, 7:53:54 pm
+2026-12-23T17:54:01+05:30  Clerk: getting aamithkishoretj/excalidraw ready
+2026-12-23T17:54:05+05:30  Clerk: going back to https://github.com/aamithkishoretj/excalidraw/pull/2 at 8a3bb54af
+2026-12-23T17:54:07+05:30  Listener: baseline lint on untouched aamithkishoretj/excalidraw
+2026-12-23T17:54:25+05:30  Listener: baseline types on untouched aamithkishoretj/excalidraw
+2026-12-23T17:54:44+05:30  Listener: baseline tests on untouched aamithkishoretj/excalidraw
+2026-12-23T17:58:58+05:30  Night shift: aamithkishoretj/excalidraw is finished
+2026-12-23T17:58:58+05:30  Clerk: getting aamithkishoretj/uptime-kuma ready
+2026-12-23T17:59:02+05:30  Clerk: going back to https://github.com/aamithkishoretj/uptime-kuma/pull/1 at d6011f026
+2026-12-23T17:59:03+05:30  Clerk: installing dependencies in the trial worktree
+2026-12-23T18:00:54+05:30  Clerk: installing dependencies in the fix worktree
+2026-12-23T18:02:11+05:30  Listener: baseline lint on untouched aamithkishoretj/uptime-kuma
+2026-12-23T18:02:30+05:30  Listener: baseline types on untouched aamithkishoretj/uptime-kuma
+2026-12-23T18:02:30+05:30  Listener: baseline tests on untouched aamithkishoretj/uptime-kuma
+2026-12-23T18:09:22+05:30  Listener: 15 test files already fail on untouched code: test/backend-test/monitors/test-push.js, test/backend-test/test-api.ts, test/backend-test/test-better-auth-offline.ts, test/backend-test/test-heartbeat-history-query.ts, test/backend-test/test-initial-admin-env.ts, test/backend-test/test-mcp.ts, test/backend-test/test-migration-v1-to-v3.ts, test/backend-test/test-migration-v2-to-v3.ts, test/backend-test/test-monitor-beat.ts, test/backend-test/test-monitor-send-stats.ts, test/backend-test/test-monitor-timeout.js, test/backend-test/test-push-api.ts, test/backend-test/test-push-prometheus.ts, test/backend-test/test-query-parser.ts, test/backend-test/test-server-config.ts
+2026-12-23T18:09:22+05:30  Night shift: aamithkishoretj/uptime-kuma is finished
+2026-12-23T18:09:22+05:30  Night shift: follow-up round 1: reading SonarQube and looking for work to retry
+2026-12-23T18:09:22+05:30  Night shift: SonarQube on https://github.com/aamithkishoretj/excalidraw/pull/2 at 8a3bb54af: quality gate failed: new_reliability_rating is C, needs A; new_duplicated_lines_density is 10.6, needs 3 or less
+2026-12-23T18:09:24+05:30  Night shift -> Triage: alarm 1 is new: SonarQube says "Remove the "async" keyword from this test suite callback; a test suite callback must be synchronous. (typescript:S8785)" at packages/excalidraw/tests/element/frame.test.tsx:518
+2026-12-23T18:09:24+05:30  Night shift -> Triage: alarm 2 is new: SonarQube says "5 new lines repeat other code, on lines 437, 448, 463, 472, 545 (new_duplicated_lines_density)" at packages/excalidraw/tests/flip.test.tsx:437
+2026-12-23T18:09:25+05:30  Night shift: SonarQube on https://github.com/aamithkishoretj/uptime-kuma/pull/1 at d6011f026: quality gate failed: new_security_rating is D, needs A
+2026-12-23T18:09:26+05:30  Night shift -> Triage: alarm 1 is new: SonarQube says "Make sure that this dynamic injection or execution of code is safe. (typescript:S1523)" at test/frontend-test/test-status-page-refresh.ts:44
+2026-12-23T18:09:26+05:30  Night shift: follow-up round 1 found: excalidraw: quality gate failed: new_reliability_rating is C, needs A; new_duplicated_lines_density is 10.6, needs 3 or less, 2 new issues on changed lines, 0 failed Tirion calls to retry, round 1 of 3; uptime-kuma: quality gate failed: new_security_rating is D, needs A, 1 new issues on changed lines, 0 failed Tirion calls to retry, round 1 of 3
+2026-12-23T18:09:26+05:30  Triage: reading alarm 1 of 2
+2026-12-23T18:09:57+05:30  Triage -> Fixer: alarm 1 of 2 should be fixed: The describe callback at line 518 only registers tests and never awaits anything, so removing its "async" keyword is a one-word change that keeps every test title and assertion. This fixes only the reported issue; whether the four tests this pull request re-enabled in the suite pass is a separate question that the edit does not affect.
+2026-12-23T18:09:57+05:30  Triage: reading alarm 2 of 2
+2026-12-23T18:10:21+05:30  Triage -> Fixer: alarm 2 of 2 should be fixed: The five re-enabled tests repeat the same steps: create the curved line or arrow, set its angle, add it to the scene and select it. A small setup helper in this test file can hold those steps, leaving every test title and flip assertion as it is and changing no app code.
+2026-12-23T18:10:21+05:30  Fixer: fixing alarm 1 of 2, attempt 1 of 2
+2026-12-23T18:10:39+05:30  Fixer -> Doorman: fixing alarm 1 of 2, attempt 1 of 2: please check the diff
+2026-12-23T18:10:39+05:30  Doorman: checking the fix for 1
+2026-12-23T18:15:14+05:30  Doorman: committing 1
+2026-12-23T18:15:15+05:30  Doorman -> Night shift: accepted the fix for 1 as 59394366a
+2026-12-23T18:15:15+05:30  Night shift: pushing 59394366a to aamithkishoretj/excalidraw
+2026-12-23T18:15:18+05:30  Fixer: fixing alarm 2 of 2, attempt 1 of 2
+2026-12-23T18:15:57+05:30  Fixer -> Doorman: fixing alarm 2 of 2, attempt 1 of 2: please check the diff
+2026-12-23T18:15:57+05:30  Doorman: checking the fix for 2
+2026-12-23T18:20:15+05:30  Doorman: committing 2
+2026-12-23T18:20:15+05:30  Doorman -> Night shift: accepted the fix for 2 as 0a3bfd60e
+2026-12-23T18:20:15+05:30  Night shift: pushing 0a3bfd60e to aamithkishoretj/excalidraw
+2026-12-23T18:20:18+05:30  Night shift: aamithkishoretj/excalidraw is finished
+2026-12-23T18:20:18+05:30  Triage: reading alarm 1 of 1
+2026-12-23T18:20:31+05:30  Triage: alarm 1 of 1 stays snoozed: The dynamic execution is deliberate and only runs the repository's own StatusPage.vue script, read from a fixed path, inside a test harness that stubs browser-only imports, so no untrusted input reaches it. Removing it would mean reworking how the test loads the component (for example with a Vue-aware loader or module mocks), which is larger and riskier than the issue warrants, so a person should review it and mark it safe.
+2026-12-23T18:20:31+05:30  Night shift: aamithkishoretj/uptime-kuma is finished
+2026-12-23T18:20:31+05:30  Night shift: follow-up round 2: reading SonarQube and looking for work to retry
+2026-12-23T18:20:31+05:30  Night shift: SonarQube on https://github.com/aamithkishoretj/excalidraw/pull/2 at 0a3bfd60e: the newest commit has not been analysed yet
+2026-12-23T18:21:32+05:30  Night shift: SonarQube on https://github.com/aamithkishoretj/excalidraw/pull/2 at 0a3bfd60e: quality gate passed
+2026-12-23T18:21:32+05:30  Night shift: follow-up round 2 found: excalidraw: quality gate passed, after 1 rounds of fixes; uptime-kuma: quality gate failed: new_security_rating is D, needs A, 0 new issues on changed lines, nothing left to try
+2026-12-23T18:21:36+05:30  Night shift: https://github.com/aamithkishoretj/excalidraw/pull/2 passed the gate and is ready for you to review
+2026-12-23T18:21:38+05:30  Morning caller: wake-up call written: ~\unsnooze\runs\20261223-175354\morning-report.html
