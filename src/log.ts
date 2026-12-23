@@ -41,7 +41,8 @@ export class NightLog {
 
   #write(text: string): void {
     // One entry is one line, whatever a tool printed.
-    const line = `${localTimestamp(new Date())}  ${hideHome(text).replace(/\s*[\r\n]+\s*/g, " | ")}`;
+    const parts = hideHome(text).split(/[\r\n]/).map((part) => part.trim()).filter((part) => part !== "");
+    const line = `${localTimestamp(new Date())}  ${parts.join(" | ")}`;
     appendFileSync(this.path, `${line}\n`, "utf8");
     this.#echo(line);
   }

@@ -67,15 +67,26 @@ function strings(value: unknown): string[] {
 
 const UNIT_MS: Readonly<Record<string, number>> = { d: 86_400_000, h: 3_600_000, m: 60_000, s: 1_000 };
 
+const UNIT = /^(?:days?|hours?|hrs?|minutes?|mins?|seconds?|secs?|[dhms])$/;
+/** A reset time is short. Whatever follows it is not read. */
+const RESET_LENGTH = 80;
+
+/** Adds up a time span at the start of a text, such as "2h 13m" or "3 days and 4 hours". */
+function leadingSpanMs(text: string): number {
+  const words = (text.slice(0, RESET_LENGTH).toLowerCase().match(/\d{1,6}|[a-z]{1,10}|[^\s,]/g) ?? []).filter((word) => word !== "and");
+  let total = 0;
+  for (let i = 0; i + 1 < words.length; i += 2) {
+    const [amount = "", unit = ""] = words.slice(i, i + 2);
+    if (!/^\d+$/.test(amount) || !UNIT.test(unit)) break;
+    total += Number(amount) * (UNIT_MS[unit.charAt(0)] ?? 0);
+  }
+  return total;
+}
+
 /** Reads "resets in 2h 13m" or "resets in 3 days 4 hours". */
 export function parseReset(message: string, now: number): number | null {
-  const span = /resets in ((?:\d+\s*(?:days?|hours?|hrs?|minutes?|mins?|seconds?|secs?|[dhms])\b[\s,]*(?:and\s+)?)+)/i.exec(message)?.[1];
-  if (span === undefined) return null;
-  let total = 0;
-  for (const [, amount, unit] of span.matchAll(/(\d+)\s*([dhms])/gi)) {
-    total += Number(amount) * (UNIT_MS[(unit ?? "").toLowerCase()] ?? 0);
-  }
-  return total > 0 ? now + total : null;
+  const total = message.split(/resets in /i).slice(1).map(leadingSpanMs).find((ms) => ms > 0);
+  return total === undefined ? null : now + total;
 }
 
 export function detectLimit(message: string): LimitKind | undefined {

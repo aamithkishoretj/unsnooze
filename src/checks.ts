@@ -1,5 +1,6 @@
 import { globSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
+import { stripVTControlCharacters } from "node:util";
 import { nodeFolder, resolveCommand, type TargetConfig } from "./config.ts";
 import { runProcess, type RunResult } from "./process.ts";
 import type { AnyKind } from "./state.ts";
@@ -50,9 +51,21 @@ function tail(result: RunResult): string {
   return `${result.stdout}\n${result.stderr}`.trim().slice(-600);
 }
 
-// Colour codes make saved messages unreadable.
-// eslint-disable-next-line no-control-regex
-const ANSI = /\u001b\[[0-9;]*m/g;
+/** The failures in node:test's TAP output, each with its indented details. Reads line by line. */
+export function tapFailures(output: string): { name: string; details: string }[] {
+  const failures: { name: string; details: string }[] = [];
+  const lines = output.split("\n").map((line) => line.trim());
+  for (let i = 0; i < lines.length; i += 1) {
+    const name = /^not ok \d+ - (.*)$/.exec(lines[i] ?? "")?.[1];
+    if (name === undefined || lines[i + 1] !== "---") continue;
+    const start = i + 2;
+    const end = lines.indexOf("...", start);
+    if (end === -1) break;
+    failures.push({ name, details: lines.slice(start, end).join("\n") });
+    i = end;
+  }
+  return failures;
+}
 
 export function brokenFiles(report: TestReport): string[] {
   return [...report.files].filter(([, tests]) => tests.broken).map(([file]) => file);
@@ -206,7 +219,8 @@ export class Checks {
         failed: failures.length,
         skipped: assertionResults.length - passed - failures.length,
         broken: status === "failed",
-        message: (texts.join("\n") || (message ?? "")).replace(ANSI, "").slice(0, 2_000),
+        // Colour codes make saved messages unreadable.
+        message: stripVTControlCharacters(texts.join("\n") || (message ?? "")).slice(0, 2_000),
       });
     }
     return { files: reports, noisy: result.code !== 0 && ![...reports.values()].some((tests) => tests.broken) };
@@ -234,12 +248,12 @@ export class Checks {
     const passed = total("pass");
     if (passed === undefined) throw new CheckError(`the tests could not run: ${tail(result)}`);
     const messages = new Map<string, string[]>();
-    for (const match of result.stdout.matchAll(/^\s*not ok \d+ - ([^\r\n]*)\r?\n\s*---\r?\n([\s\S]*?)\r?\n\s*\.\.\./gm)) {
-      const location = /location: '(.*?):\d+:\d+'/.exec(match[2] ?? "")?.[1];
+    for (const { name, details } of tapFailures(result.stdout)) {
+      const location = /^location: '(.*):\d+:\d+'$/m.exec(details)?.[1];
       if (location === undefined) continue;
       const file = this.#relative(location.replaceAll("\\\\", "\\"));
-      const error = /error: (?:\|-\s*)?(.*)/.exec(match[2] ?? "")?.[1] ?? "";
-      messages.set(file, [...(messages.get(file) ?? []), `${match[1] ?? ""}: ${error}`]);
+      const error = /^error: (?:\|-\n)?(.*)$/m.exec(details)?.[1] ?? "";
+      messages.set(file, [...(messages.get(file) ?? []), `${name}: ${error}`]);
     }
     const single = wanted.length === 1;
     const reports = new Map<string, FileTests>();

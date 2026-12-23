@@ -25,7 +25,7 @@ export function isTypeFix(alarm: Alarm): boolean {
 export function shortReason(text: string): string {
   const line = text
     .replace(/\s+/g, " ")
-    .replace(/[;,]?\s*(?:(?:but|and|though|although) )?I (?:have not|haven't|did not|didn't|could not|couldn't) (?:run|verif|check)[^.;]*/gi, "")
+    .replace(/[;,]? ?(?:(?:but|and|though|although) )?I (?:have not|haven't|did not|didn't|could not|couldn't) (?:run|verif|check)[^.;]*/gi, "")
     .trim();
   const first = /^.*?[.!?](?=\s|$)/.exec(line)?.[0] ?? line;
   return first.length > 300 ? `${first.slice(0, 300)}...` : first;
