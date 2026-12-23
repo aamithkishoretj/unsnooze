@@ -86,7 +86,7 @@ Each run has a folder, `runs/<run-id>/`:
 | `state.json` | The saved progress |
 | `morning-report.html`, `morning-report.md` | The wake-up call |
 
-The logs and reports of real runs are meant to be committed. `state.json` and sample runs are ignored by git.
+The log, handoffs and `morning-report.md` of real runs are meant to be committed. Git ignores `state.json`, sample runs and `morning-report.html`, because every HTML report repeats the same page styling. The one exception is the 6-hour run's page, linked below.
 
 ## Runs so far
 
