@@ -8,7 +8,8 @@ import { SCANNED_EXTENSIONS, scanSource, withoutSuppressions, type AlarmKind, ty
  */
 
 export function isTestFile(path: string): boolean {
-  return /(?:^|\/)(?:tests?|__tests__|specs?|e2e)\/|\.(?:test|spec)\.[cm]?[jt]sx?$/.test(path);
+  const inTestFolder = /(?:^|\/)(?:tests?|__tests__|specs?|e2e)\//.test(path);
+  return inTestFolder || /\.(?:test|spec)\.[cm]?[jt]sx?$/.test(path);
 }
 
 /** Files no fix may touch: configuration, scripts, CI, lockfiles, snapshots and anything that is not source code. */

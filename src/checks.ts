@@ -218,7 +218,7 @@ export class Checks {
     const all = (check?.files ?? []).flatMap((pattern) => globSync(pattern, { cwd: this.#worktree }));
     return [...new Set(all.map((file) => file.replaceAll("\\", "/")))]
       .filter((file) => skip === undefined || !readFileSync(join(this.#worktree, file), "utf8").includes(skip))
-      .sort();
+      .sort((a, b) => a.localeCompare(b));
   }
 
   async #nodeTest(files: readonly string[] | undefined): Promise<TestReport> {
