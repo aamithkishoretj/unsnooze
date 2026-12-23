@@ -55,14 +55,17 @@ function tail(result: RunResult): string {
 export function tapFailures(output: string): { name: string; details: string }[] {
   const failures: { name: string; details: string }[] = [];
   const lines = output.split("\n").map((line) => line.trim());
-  for (let i = 0; i < lines.length; i += 1) {
-    const name = /^not ok \d+ - (.*)$/.exec(lines[i] ?? "")?.[1];
-    if (name === undefined || lines[i + 1] !== "---") continue;
-    const start = i + 2;
-    const end = lines.indexOf("...", start);
+  let at = 0;
+  while (at < lines.length) {
+    const name = /^not ok \d+ - (.*)$/.exec(lines[at] ?? "")?.[1];
+    if (name === undefined || lines[at + 1] !== "---") {
+      at += 1;
+      continue;
+    }
+    const end = lines.indexOf("...", at + 2);
     if (end === -1) break;
-    failures.push({ name, details: lines.slice(start, end).join("\n") });
-    i = end;
+    failures.push({ name, details: lines.slice(at + 2, end).join("\n") });
+    at = end + 1;
   }
   return failures;
 }
