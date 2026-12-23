@@ -1,0 +1,34 @@
+{
+  "hours": 6,
+  "workDir": "~/.unsnooze",
+  "runsDir": "runs",
+  "targets": [
+    {
+      "repo": "aamithkishoretj/excalidraw",
+      "baseBranch": "master",
+      "sonarProject": "aamithkishoretj_excalidraw",
+      "install": ["npm", "exec", "--yes", "--", "pnpm@11.28.12", "install", "--frozen-lockfile"],
+      "lockfile": "pnpm-lock.yaml",
+      "env": { "NODE_PATH": "{worktree}/node_modules/.pnpm/node_modules" },
+      "lint": { "command": ["node", "node_modules/eslint/bin/eslint.js", "--max-warnings=0", "--ext", ".js,.ts,.tsx"] },
+      "types": { "command": ["node", "node_modules/typescript/bin/tsc"] },
+      "tests": { "runner": "vitest", "command": ["node", "node_modules/vitest/vitest.mjs", "run", "--maxWorkers=6", "--minWorkers=1"] }
+    },
+    {
+      "repo": "aamithkishoretj/uptime-kuma",
+      "baseBranch": "master",
+      "sonarProject": "aamithkishoretj_uptime-kuma",
+      "node": "work/node-26/node.exe",
+      "install": ["npm", "ci", "--no-audit", "--no-fund"],
+      "lockfile": "package-lock.json",
+      "env": { "TEST_BACKEND": "1" },
+      "lint": { "command": ["node", "node_modules/eslint/bin/eslint.js", "--max-warnings=0", "--ext", ".js,.vue", "--ignore-path", ".gitignore"] },
+      "tests": {
+        "runner": "node",
+        "command": ["node", "--import=tsx", "--import=./test/setup.ts", "--test"],
+        "files": ["test/backend-test/**/*.ts", "test/backend-test/**/*.js", "test/frontend-test/**/*.ts", "test/frontend-test/**/*.js"],
+        "skipFilesContaining": "testcontainers"
+      }
+    }
+  ]
+}

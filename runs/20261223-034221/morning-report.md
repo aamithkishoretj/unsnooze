@@ -1,0 +1,389 @@
+# 09:52 Wake up
+
+Good morning. Some of these alarms had been ringing for nobody.
+
+Run 20261223-034221, 6 h 10 min. 174 alarms found: 31 switched off, 1 bug fixed, 15 replaced by proper types, 127 left snoozed, 0 not finished.
+
+## Needs you (2)
+
+- [SonarQube has not analyzed this, so the quality gate has not passed. It stays a draft. Do not merge until it passes: aamithkishoretj/excalidraw \#2](https://github.com/aamithkishoretj/excalidraw/pull/2)
+  - Last answer: SonarQube has not analyzed this: the project has no analysis at all
+- [SonarQube has not analyzed this, so the quality gate has not passed. It stays a draft. Do not merge until it passes: aamithkishoretj/uptime-kuma \#1](https://github.com/aamithkishoretj/uptime-kuma/pull/1)
+  - Last answer: SonarQube has not analyzed this: the project has no analysis at all
+
+## Silent alarms switched off (31)
+
+- [excalidraw: packages/element/src/renderElement.ts:1415 (ts-ignore)](https://github.com/aamithkishoretj/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/element/src/renderElement.ts#L1415)
+- [excalidraw: packages/element/src/textWrapping.ts:109 (eslint-disable)](https://github.com/aamithkishoretj/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/element/src/textWrapping.ts#L109)
+- [excalidraw: packages/excalidraw/actions/actionProperties.tsx:1624 (eslint-disable)](https://github.com/aamithkishoretj/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/actions/actionProperties.tsx#L1624)
+- [excalidraw: packages/excalidraw/actions/actionProperties.tsx:1792 (eslint-disable)](https://github.com/aamithkishoretj/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/actions/actionProperties.tsx#L1792)
+- [excalidraw: packages/excalidraw/components/TopPicksDnD/topPicksDnD.tsx:701 (eslint-disable)](https://github.com/aamithkishoretj/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/components/TopPicksDnD/topPicksDnD.tsx#L701)
+- [excalidraw: packages/excalidraw/components/dropdownMenu/DropdownMenuItemLink.tsx:36 (eslint-disable)](https://github.com/aamithkishoretj/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/components/dropdownMenu/DropdownMenuItemLink.tsx#L36)
+- [excalidraw: packages/excalidraw/components/dropdownMenu/dropdownMenuUtils.ts:16 (ts-ignore)](https://github.com/aamithkishoretj/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/components/dropdownMenu/dropdownMenuUtils.ts#L16)
+- [excalidraw: packages/excalidraw/subset/subset-main.ts:61 (eslint-disable)](https://github.com/aamithkishoretj/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/subset/subset-main.ts#L61)
+- [excalidraw: packages/excalidraw/tests/data/reconcile.test.ts:61 (ts-ignore)](https://github.com/aamithkishoretj/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/tests/data/reconcile.test.ts#L61)
+- [excalidraw: packages/excalidraw/tests/element/cropElement.test.tsx:520 (ts-ignore)](https://github.com/aamithkishoretj/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/tests/element/cropElement.test.tsx#L520)
+- [excalidraw: packages/excalidraw/tests/element/cropElement.test.tsx:536 (ts-ignore)](https://github.com/aamithkishoretj/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/tests/element/cropElement.test.tsx#L536)
+- [excalidraw: packages/excalidraw/tests/element/frame.test.tsx:518 (skipped-test)](https://github.com/aamithkishoretj/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/tests/element/frame.test.tsx#L518)
+- [excalidraw: packages/excalidraw/tests/element/frame.test.tsx:607 (skipped-test)](https://github.com/aamithkishoretj/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/tests/element/frame.test.tsx#L607)
+- [excalidraw: packages/excalidraw/tests/element/frame.test.tsx:618 (skipped-test)](https://github.com/aamithkishoretj/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/tests/element/frame.test.tsx#L618)
+- [excalidraw: packages/excalidraw/tests/element/frame.test.tsx:686 (skipped-test)](https://github.com/aamithkishoretj/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/tests/element/frame.test.tsx#L686)
+- [excalidraw: packages/excalidraw/tests/element/frame.test.tsx:736 (skipped-test)](https://github.com/aamithkishoretj/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/tests/element/frame.test.tsx#L736)
+- [excalidraw: packages/excalidraw/tests/element/frame.test.tsx:756 (skipped-test)](https://github.com/aamithkishoretj/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/tests/element/frame.test.tsx#L756)
+- [excalidraw: packages/excalidraw/tests/element/resize.test.tsx:864 (skipped-test)](https://github.com/aamithkishoretj/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/tests/element/resize.test.tsx#L864)
+- [excalidraw: packages/excalidraw/tests/flip.test.tsx:437 (skipped-test)](https://github.com/aamithkishoretj/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/tests/flip.test.tsx#L437)
+- [excalidraw: packages/excalidraw/tests/flip.test.tsx:448 (skipped-test)](https://github.com/aamithkishoretj/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/tests/flip.test.tsx#L448)
+- [excalidraw: packages/excalidraw/tests/flip.test.tsx:463 (skipped-test)](https://github.com/aamithkishoretj/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/tests/flip.test.tsx#L463)
+- [excalidraw: packages/excalidraw/tests/flip.test.tsx:472 (skipped-test)](https://github.com/aamithkishoretj/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/tests/flip.test.tsx#L472)
+- [excalidraw: packages/excalidraw/tests/flip.test.tsx:510 (skipped-test)](https://github.com/aamithkishoretj/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/tests/flip.test.tsx#L510)
+- [excalidraw: packages/excalidraw/tests/flip.test.tsx:521 (skipped-test)](https://github.com/aamithkishoretj/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/tests/flip.test.tsx#L521)
+- [excalidraw: packages/excalidraw/tests/flip.test.tsx:530 (skipped-test)](https://github.com/aamithkishoretj/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/tests/flip.test.tsx#L530)
+- [excalidraw: packages/excalidraw/tests/flip.test.tsx:545 (skipped-test)](https://github.com/aamithkishoretj/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/tests/flip.test.tsx#L545)
+- [excalidraw: packages/excalidraw/tests/helpers/api.ts:150 (ts-ignore)](https://github.com/aamithkishoretj/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/tests/helpers/api.ts#L150)
+- [excalidraw: packages/excalidraw/tests/helpers/api.ts:155 (ts-ignore)](https://github.com/aamithkishoretj/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/tests/helpers/api.ts#L155)
+- [excalidraw: packages/excalidraw/wysiwyg/textWysiwyg.test.tsx:638 (skipped-test)](https://github.com/aamithkishoretj/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/wysiwyg/textWysiwyg.test.tsx#L638)
+- [excalidraw: packages/excalidraw/wysiwyg/textWysiwyg.test.tsx:662 (ts-ignore)](https://github.com/aamithkishoretj/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/wysiwyg/textWysiwyg.test.tsx#L662)
+- [excalidraw: packages/excalidraw/wysiwyg/textWysiwyg.test.tsx:793 (ts-ignore)](https://github.com/aamithkishoretj/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/wysiwyg/textWysiwyg.test.tsx#L793)
+
+## Bugs fixed (1)
+
+- [uptime-kuma: src/pages/StatusPage.vue:671 (eslint-disable)](https://github.com/aamithkishoretj/uptime-kuma/blob/69f4340ae00948c0ab46181f3261c5ab53a5f8bd/src/pages/StatusPage.vue#L671)
+  - The auto-refresh interval stored in feedInterval is never cleared, so after leaving the status page it keeps requesting heartbeats and overwriting the shared $root.heartbeatList.
+  - Proof: test/frontend-test/test-status-page-refresh.ts fails on the old code (stops polling and the countdown after unmount: Expected values to be strictly equal:) and passes with the fix
+
+## Suppressions replaced by proper types (15)
+
+- [excalidraw: excalidraw-app/app-jotai.ts:28 (ts-ignore)](https://github.com/aamithkishoretj/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/excalidraw-app/app-jotai.ts#L28)
+  - The error occurs because the typeof check narrows initialValue to \`(T & Function) \| (() =\> T)\`, and the \`T & Function\` part has no call signature.
+  - Not a bug: the compiled code is unchanged. The repo's working checks pass without the suppression.
+- [excalidraw: packages/common/src/utils.ts:1161 (eslint-disable)](https://github.com/aamithkishoretj/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/common/src/utils.ts#L1161)
+  - The inferred \`\_\` is never used, so \`~brand$\{infer \_\}\` can be written as \`~brand$\{string\}\`, which matches the same keys and makes the suppression unnecessary.
+  - Not a bug: the compiled code is unchanged. The repo's working checks pass without the suppression.
+- [excalidraw: packages/common/src/utils.ts:1167 (eslint-disable)](https://github.com/aamithkishoretj/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/common/src/utils.ts#L1167)
+  - The inferred type variable \`\_\` is never used, so \`~brand~$\{infer \_\}\` can be written as \`~brand~$\{string\}\`, which matches the same keys and removes the need for the suppression.
+  - Not a bug: the compiled code is unchanged. The repo's working checks pass without the suppression.
+- [excalidraw: packages/element/src/newElement.ts:134 (ts-ignore)](https://github.com/aamithkishoretj/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/element/src/newElement.ts#L134)
+  - Linear, arrow and freedraw constructors do pass \`points\` through to \`\_newElementBase\`, but its parameter type leaves the property out, so the diagnostic log needs the suppression to read it.
+  - Not a bug: the compiled code is unchanged. The repo's working checks pass without the suppression.
+- [excalidraw: packages/element/tests/sizeHelpers.test.ts:11 (ts-ignore)](https://github.com/aamithkishoretj/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/element/tests/sizeHelpers.test.ts#L11)
+  - The reported failures are only prettier formatting complaints with no type error, so the \`\@ts-ignore\` appears to be stale.
+  - Not a bug: the compiled code is unchanged. The repo's working checks pass without the suppression.
+- [excalidraw: packages/excalidraw/components/dropdownMenu/dropdownMenuUtils.ts:10 (ts-ignore)](https://github.com/aamithkishoretj/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/components/dropdownMenu/dropdownMenuUtils.ts#L10)
+  - The suppression only hides that \`JSXElementConstructor\<any\>\` does not declare the optional \`displayName\` property, so narrowing \`child.type\` to \`React.ComponentType\<any\>\` before comparing it types the access properly.
+  - Not a bug: the compiled code is unchanged. The repo's working checks pass without the suppression.
+- [excalidraw: packages/excalidraw/index.tsx:199 (ts-ignore)](https://github.com/aamithkishoretj/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/index.tsx#L199)
+  - \`scale\` is a non-standard WebKit property missing from the DOM \`TouchEvent\` type, so the runtime check is correct and only the type is incomplete.
+  - Not a bug: the compiled code is unchanged. The repo's working checks pass without the suppression.
+- [excalidraw: packages/excalidraw/subset/harfbuzz/harfbuzz-loader.ts:29 (ts-expect-error)](https://github.com/aamithkishoretj/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/subset/harfbuzz/harfbuzz-loader.ts#L29)
+  - The comment is wrong: \`.buffer\` is a standard property of \`WebAssembly.Memory\`, and the error only appears because \`exports.memory\` has the broad \`ExportValue\` union type.
+  - Not a bug: the compiled code is unchanged. The repo's working checks pass without the suppression.
+- [excalidraw: packages/excalidraw/tests/data/restore.test.ts:1579 (ts-ignore)](https://github.com/aamithkishoretj/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/tests/data/restore.test.ts#L1579)
+  - The suppression only hides a test setup shortcut: assigning to the read-only boundElements, with a binding whose type is inferred as string instead of "text".
+  - Not a bug: the compiled code is unchanged. The repo's working checks pass without the suppression.
+- [excalidraw: packages/excalidraw/tests/element/duplicate.test.tsx:96 (ts-ignore)](https://github.com/aamithkishoretj/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/tests/element/duplicate.test.tsx#L96)
+  - The test only needs to swap the element's prototype, and \`Object.setPrototypeOf(element, \{ hello: "world" \})\` does the same thing as assigning the untyped legacy \`\_\_proto\_\_\` accessor, but type-checks without a suppression.
+  - Not a bug: the compiled code is unchanged. The repo's working checks pass without the suppression.
+- [excalidraw: packages/excalidraw/tests/element/duplicate.test.tsx:108 (ts-ignore)](https://github.com/aamithkishoretj/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/tests/element/duplicate.test.tsx#L108)
+  - The suppression only hides use of the untyped legacy \`\_\_proto\_\_\` accessor in a test assertion.
+  - Not a bug: the compiled code is unchanged. The repo's working checks pass without the suppression.
+- [excalidraw: packages/excalidraw/tests/element/fractionalIndex.test.ts:1 (eslint-disable)](https://github.com/aamithkishoretj/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/tests/element/fractionalIndex.test.ts#L1)
+  - The file has only one lone block, at line 421, and it declares nothing: it just wraps two testMovedIndicesSync calls.
+  - Not a bug: the compiled code is unchanged. The repo's working checks pass without the suppression.
+- [excalidraw: packages/excalidraw/tests/library.test.tsx:45 (ts-ignore)](https://github.com/aamithkishoretj/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/tests/library.test.tsx#L45)
+  - The mock factory's importOriginal() returns unknown, so typing the call as importOriginal\<typeof import("../data/filesystem")\>() makes the spread valid and lets the ts-ignore be removed.
+  - Not a bug: the compiled code is unchanged. The repo's working checks pass without the suppression.
+- [excalidraw: packages/excalidraw/tests/test-utils.ts:327 (ts-ignore)](https://github.com/aamithkishoretj/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/tests/test-utils.ts#L327)
+  - The local object pickedAttrs is typed Record\<string, any\> although it also deliberately stores a value under the ORIG\_ID symbol.
+  - Not a bug: the compiled code is unchanged. The repo's working checks pass without the suppression.
+- [excalidraw: packages/excalidraw/tests/viewMode.test.tsx:109 (eslint-disable)](https://github.com/aamithkishoretj/excalidraw/blob/c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c/packages/excalidraw/tests/viewMode.test.tsx#L109)
+  - The bracket access is there only to get around \`pointerType\` being a private field of the \`Pointer\` test helper, so plain dot notation would fail type checking.
+  - Not a bug: the compiled code is unchanged. The repo's working checks pass without the suppression.
+
+## Turned away by the doorman (20)
+
+- 04:17 excalidraw, alarm 20
+  - changes how the code behaves without adding a test
+- 04:21 excalidraw, alarm 20
+  - changes how the code behaves without adding a test
+- 04:25 excalidraw, alarm 23
+  - changes how the code behaves without adding a test
+- 04:30 excalidraw, alarm 24, 25, 26, 27, 29, 43, 45, 48, 62, 66
+  - lint fails: packages/element/tests/sizeHelpers.test.ts:9 Replace \`⏎··"\@excalidraw/common",⏎·\` with \`"\@excalidraw/common",\` (prettier/prettier) packages/element/tests/sizeHelpers.test.ts:12 Delete \`··\` (prettier/prettier) packages/element/tests/sizeHelpers.test.ts:13 Delete \`··\` (prettier/prettier) p...
+- 04:54 excalidraw, alarm 26
+  - lint fails: packages/element/tests/sizeHelpers.test.ts:9 Replace \`⏎··"\@excalidraw/common",⏎·\` with \`"\@excalidraw/common",\` (prettier/prettier) packages/element/tests/sizeHelpers.test.ts:12 Delete \`··\` (prettier/prettier) packages/element/tests/sizeHelpers.test.ts:13 Delete \`··\` (prettier/prettier) p...
+- 06:03 excalidraw, alarm 46
+  - changes how the code behaves without adding a test
+- 06:03 excalidraw, alarm 46
+  - changes how the code behaves without adding a test
+- 06:08 excalidraw, alarm 55
+  - Tirion changed nothing
+- 06:09 excalidraw, alarm 55
+  - Tirion changed nothing
+- 06:15 excalidraw, alarm 58
+  - changes how the code behaves without adding a test
+- 06:16 excalidraw, alarm 58
+  - changes how the code behaves without adding a test
+- 06:31 excalidraw, alarm 73
+  - removes or changes an assertion in packages/excalidraw/tests/element/duplicate.test.tsx: expect(copy.\_\_proto\_\_).toEqual(\{ hello: "world" \});
+- 07:08 uptime-kuma, alarm 15
+  - changes how the code behaves without adding a test
+- 07:10 uptime-kuma, alarm 15
+  - changes how the code behaves without adding a test
+- 07:10 uptime-kuma, alarm 16
+  - changes how the code behaves without adding a test
+- 07:11 uptime-kuma, alarm 16
+  - changes how the code behaves without adding a test
+- 07:11 uptime-kuma, alarm 17
+  - changes how the code behaves without adding a test
+- 07:11 uptime-kuma, alarm 17
+  - changes how the code behaves without adding a test
+- 07:11 uptime-kuma, alarm 22
+  - changes how the code behaves without adding a test
+- 07:12 uptime-kuma, alarm 22
+  - changes how the code behaves without adding a test
+
+## Left snoozed (127)
+
+- excalidraw: 6 alarms: the repo's types check does not cover this file
+  - examples/with-nextjs/src/app/page.tsx:23 (ts-expect-error)
+  - examples/with-nextjs/src/pages/excalidraw-in-pages.tsx:19 (ts-expect-error)
+  - examples/with-script-in-browser/components/ExampleApp.tsx:164 (ts-ignore)
+  - examples/with-script-in-browser/components/ExampleApp.tsx:180 (ts-ignore)
+  - examples/with-script-in-browser/utils.ts:105 (ts-ignore)
+  - vitest.config.mts:12 (ts-ignore)
+- excalidraw: 3 alarms: the doorman turned away 2 attempts, the last because: changes how the code behaves without adding a test
+  - packages/element/src/binding.ts:650 (eslint-disable)
+  - packages/excalidraw/components/dropdownMenu/dropdownMenuUtils.ts:8 (ts-ignore)
+  - packages/excalidraw/reactUtils.ts:30 (ts-ignore)
+- excalidraw: 1 alarm: This file is the app-specific "app-jotai" wrapper that the lint rule tells everyone else to use, so it has to import from "jotai" directly.
+  - excalidraw-app/app-jotai.ts:1 (eslint-disable)
+- excalidraw: 1 alarm: The empty dependency array looks deliberate: the hook sets the atom's initial value once, on mount.
+  - excalidraw-app/app-jotai.ts:33 (eslint-disable)
+- excalidraw: 1 alarm: The suppression is deliberate: its comment marks the misspelled \`socketID\` fallback as legacy handling (\#2094, \#2097), apparently for messages that carry the old field name.
+  - excalidraw-app/collab/Collab.tsx:781 (ts-ignore)
+- excalidraw: 1 alarm: scheduledMicroActions is a private field of the Store class in packages/history/src/store.ts, and the test uses bracket access on purpose because dot notation would be a TypeScript private-access error.
+  - excalidraw-app/tests/collab.test.tsx:94 (eslint-disable)
+- excalidraw: 1 alarm: scheduledMicroActions is a private field of the Store class (packages/history/src/store.ts, line 45), and the test uses bracket access on purpose because dot notation would be a TypeScript private-access error.
+  - excalidraw-app/tests/collab.test.tsx:133 (eslint-disable)
+- excalidraw: 1 alarm: scheduledMicroActions is declared private on the Store class in packages/history/src/store.ts, so the test uses bracket notation deliberately to inspect it, and switching to dot notation would be a TypeScript error.
+  - excalidraw-app/tests/collab.test.tsx:148 (eslint-disable)
+- excalidraw: 1 alarm: The suppression is deliberate: perfWrap is a method of the Debug helper class whose whole purpose is to time a function with console.time/console.timeEnd and print the result to the console.
+  - packages/common/debug.ts:146 (eslint-disable)
+- excalidraw: 1 alarm: The suppression is deliberate: perfWrap is a method of the Debug developer utility whose whole purpose is to time a function with console.time/console.timeEnd and print the result to the console.
+  - packages/common/debug.ts:149 (eslint-disable)
+- excalidraw: 1 alarm: The suppression is deliberate: the test needs a literal javascript: URL as input to check that normalizeLink sanitizes it, and the string is never executed.
+  - packages/common/tests/url.test.tsx:8 (eslint-disable)
+- excalidraw: 1 alarm: The suppression is deliberate: the test needs a literal \`javascript:\` prefix to check that normalizeLink sanitizes script URLs, and the string is only compared, never executed.
+  - packages/common/tests/url.test.tsx:10 (eslint-disable)
+- excalidraw: 1 alarm: The unused type alias \`\_\` is a deliberate compile-time assertion that \`hashSelectionOpts\` hashes every expected option key, as the comment above it says.
+  - packages/element/src/Scene.ts:93 (eslint-disable)
+- excalidraw: 1 alarm: The suppression looks deliberate: the explicit if/else branches, each with its own comment, lay out the binding cases (same element, different or nested element, no binding), and every branch already returns correctly, so there is no bug behind the warning.
+  - packages/element/src/binding.ts:658 (eslint-disable)
+- excalidraw: 1 alarm: The suppression is deliberate: \`pointerDownState\` is a deprecated placeholder typed \`never\` after the rename to \`initialState\`, it is intentionally never assigned, and a search found no code reading it from the linear element editor.
+  - packages/element/src/linearElementEditor.ts:218 (ts-ignore)
+- excalidraw: 1 alarm: The suppression is deliberate: the comment above it says the effect must run only when the internal batchedData state changes, and updateData and refreshCachedElements appear to be recreated on each render, so listing them would re-run the effect on unrelated renders.
+  - packages/excalidraw/actions/actionProperties.tsx:1753 (eslint-disable)
+- excalidraw: 1 alarm: The suppressed check is a deliberate runtime feature test: TypeScript's DOM types say navigator.clipboard.read always exists, but some browsers lack it, so the error is a false positive and calling or removing the check would be wrong.
+  - packages/excalidraw/clipboard.ts:276 (ts-ignore)
+- excalidraw: 1 alarm: The suppression is deliberate and explained: useHeld is a genuine custom hook called from function components, and the lint rule only complains because it is written as a class method.
+  - packages/excalidraw/components/App.modifiers.ts:33 (eslint-disable)
+- excalidraw: 1 alarm: The suppression is deliberate and documented: availabilityKey is an extra dependency that makes the memo recompute when the scene, selection or view mode changes, so recent commands don't go stale while the palette is open.
+  - packages/excalidraw/components/CommandPalette/CommandPalette.tsx:752 (eslint-disable)
+- excalidraw: 1 alarm: The suppression is deliberate and purely stylistic: the nested if keeps the "absorb leg 1" branch symmetrical with the "absorb leg 2" branch and gives its comment a clear place, so flattening it to else-if would fix no real problem.
+  - packages/excalidraw/components/ConvertElementTypePopup.tsx:792 (eslint-disable)
+- excalidraw: 1 alarm: The suppression looks deliberate: the comment above the effect says the list should scroll only when the picker opens or the highlight moves by keyboard, so the effect is keyed on hoveredFontValue alone.
+  - packages/excalidraw/components/FontPicker/FontPickerList.tsx:369 (eslint-disable)
+- excalidraw: 1 alarm: The effect is deliberately mount/unmount only: it signals the popup opening once and closing once, while FontPicker passes new inline onOpen/onClose arrows on every render, so listing them as dependencies would re-run close and open on re-renders, clearing the cached elements and disrupting the font...
+  - packages/excalidraw/components/FontPicker/FontPickerList.tsx:436 (eslint-disable)
+- excalidraw: 1 alarm: The suppression is deliberate and its comment explains why: selectedFontFamily and sceneRegisteredFonts are refresh triggers that the callback never reads, so that the scene groups update after a selection or font registration but not on hover.
+  - packages/excalidraw/components/FontPicker/useFontCatalog.tsx:250 (eslint-disable)
+- excalidraw: 1 alarm: The suppression is deliberate and documented: the effect restores the saved library scroll position only on first render.
+  - packages/excalidraw/components/LibraryMenuItems.tsx:92 (eslint-disable)
+- excalidraw: 1 alarm: Passing \`trails\` itself as the dependency list looks deliberate: the effect compares each trail by identity, so a caller passing a new array with the same trails on each render doesn't stop and restart them.
+  - packages/excalidraw/components/SVGLayer.tsx:27 (eslint-disable)
+- excalidraw: 1 alarm: The empty dependency array is deliberate: the effect creates the CodeMirror editor once on mount, and separate effects already sync later theme and value changes, so adding the dependencies would destroy and rebuild the editor on each keystroke, losing cursor and undo history.
+  - packages/excalidraw/components/TTDDialog/CodeMirrorEditor.tsx:188 (eslint-disable)
+- excalidraw: 1 alarm: The suppression is deliberate and explained in the code: validateMermaid is recreated on every render but is documented as closing only over stable setters, so leaving it out should not cause a stale-closure bug.
+  - packages/excalidraw/components/TTDDialog/hooks/useTextGeneration.ts:105 (eslint-disable)
+- excalidraw: 1 alarm: The effect is deliberately mount-only (marked "INITIAL LOAD"), and loadChats already returns early once chats are loaded or loading, so the missing dependency causes no real bug: the app passes a constant persistence adapter.
+  - packages/excalidraw/components/TTDDialog/useTTDChatStorage.ts:80 (eslint-disable)
+- excalidraw: 1 alarm: The effect is deliberately keyed to the message count, last message id and generating state so that it auto-saves only when a generation completes.
+  - packages/excalidraw/components/TTDDialog/useTTDChatStorage.ts:150 (eslint-disable)
+- excalidraw: 1 alarm: The suppression is deliberate: the test adds a made-up \`transTest\` section to the imported English locale data so it can exercise \`Trans\` with fixture strings, and that key correctly does not exist in the real \`en.json\` type.
+  - packages/excalidraw/components/Trans.test.tsx:12 (ts-ignore)
+- excalidraw: 1 alarm: The arrow function passed to \`map\` runs synchronously within the same loop iteration, before \`colOffsetX\` or \`rowOffsetY\` is changed again, so every element gets the correct offsets.
+  - packages/excalidraw/data/library.ts:468 (eslint-disable)
+- excalidraw: 1 alarm: The rule is meant to stop imports from barrel index files, but exportCanvas and prepareElementsForExport are defined in data/index.ts itself, so there is no more specific module to import from, and data/index.ts does not import resave.ts back.
+  - packages/excalidraw/data/resave.ts:7 (eslint-disable)
+- excalidraw: 1 alarm: The suppression is deliberate and only affects types: the comment explains that \`Pick\<T, keyof K\>\` is there to reject excess properties at the call sites, and there is no sign of a run-time bug behind it.
+  - packages/excalidraw/data/restore.ts:502 (ts-ignore)
+- excalidraw: 1 alarm: The suppression is deliberate: "draw" is a legacy element type that is no longer in the element type union, but old saved files can still contain it and this case converts them to "line".
+  - packages/excalidraw/data/restore.ts:663 (ts-ignore)
+- excalidraw: 1 alarm: The fallthrough is deliberate: the legacy "draw" type is meant to share the "line" restore path, and the "line" case is empty, so no statements run by accident.
+  - packages/excalidraw/data/restore.ts:664 (eslint-disable)
+- excalidraw: 1 alarm: This file is the app-specific "editor-jotai" wrapper that the lint rule tells everyone else to import from, so it has to import from "jotai" directly.
+  - packages/excalidraw/editor-jotai.ts:1 (eslint-disable)
+- excalidraw: 1 alarm: the doorman turned away 2 attempts, the last because: Tirion changed nothing
+  - packages/excalidraw/index.tsx:187 (ts-ignore)
+- excalidraw: 1 alarm: The suppression is deliberate: this file is a polyfill whose whole purpose is to add missing methods to built-in prototypes, which is exactly what no-extend-native forbids.
+  - packages/excalidraw/polyfill.ts:4 (eslint-disable)
+- excalidraw: 1 alarm: TypeScript narrows the element to 'never' here because every element type is already handled above, so this is a deliberate runtime guard against unknown types in malformed data, not a bug.
+  - packages/excalidraw/renderer/staticSvgScene.ts:852 (ts-ignore)
+- excalidraw: 1 alarm: The file is marked as generated code that must not be edited, produced by scripts/buildWasm.js, so the blanket eslint-disable is deliberate and hand edits would be lost on the next regeneration.
+  - packages/excalidraw/subset/harfbuzz/harfbuzz-wasm.ts:2 (eslint-disable)
+- excalidraw: 1 alarm: The file is a vendored, only slightly modified copy of the emscripten-generated woff2 bindings from fonteditor-core, so the blanket eslint-disable (alongside \@ts-nocheck) is deliberate.
+  - packages/excalidraw/subset/woff2/woff2-bindings.ts:1 (eslint-disable)
+- excalidraw: 1 alarm: The file is marked as generated code that must not be edited, produced by scripts/buildWasm.js, so the blanket eslint-disable is deliberate and hand edits would be overwritten on the next build.
+  - packages/excalidraw/subset/woff2/woff2-wasm.ts:2 (eslint-disable)
+- excalidraw: 1 alarm: The suppression is deliberate: the test replaces the overloaded getContext with a partial mock whose measureText returns only a zero width, to simulate Brave's blocked API.
+  - packages/excalidraw/tests/App.test.tsx:28 (ts-ignore)
+- excalidraw: 1 alarm: The suppression is deliberate and explained: the test calls App's private double-click handler directly because the touch double-tap detector ends up there.
+  - packages/excalidraw/tests/drawShape.test.tsx:734 (ts-ignore)
+- excalidraw: 1 alarm: The test expects the arrow to stop at the rectangle's outline (width about 85.76), but today it runs all the way to the cursor inside the shape (width 150); I did not trace the root cause, and whether this is a bug or an intended binding change is unclear.
+  - packages/excalidraw/tests/element/binding.test.tsx:575 (skipped-test)
+- excalidraw: 1 alarm: The suppression is a deliberate type-level assertion: the test's comment says an ellipse accepts an arc but other shapes don't, and the directive verifies that a rectangle skeleton with an arc is rejected by the types.
+  - packages/excalidraw/tests/element/ellipseArc.test.ts:234 (ts-expect-error)
+- excalidraw: 1 alarm: The skipped tests expect an outdated order in which each newly added element goes beneath the existing frame children.
+  - packages/excalidraw/tests/element/frame.test.tsx:562 (skipped-test)
+- excalidraw: 1 alarm: The skipped test expects an outdated order: the documented behaviour of addElementsToFrame puts each newly added element just below the frame and above its existing children, so adding rect2 and then rect3 correctly gives rect2, rect3, frame.
+  - packages/excalidraw/tests/element/frame.test.tsx:629 (skipped-test)
+- excalidraw: 1 alarm: The frame membership assertions pass and only the final z-order differs, with rect4 ending up below the frame's children instead of just above the frame.
+  - packages/excalidraw/tests/element/frame.test.tsx:768 (skipped-test)
+- excalidraw: 1 alarm: The frame membership assertions pass and only the final layer order differs: the test expects rect4 to end up above the frame after leaving it, while the code leaves it below the frame's children.
+  - packages/excalidraw/tests/element/frame.test.tsx:779 (skipped-test)
+- excalidraw: 1 alarm: The frame membership assertions pass and only the layer order differs: rect4 appears to be moved below the frame when the first resize captures it, and it is not put back above the frame when the second resize releases it.
+  - packages/excalidraw/tests/element/frame.test.tsx:790 (skipped-test)
+- excalidraw: 1 alarm: The error comes from the test helper getCloneByOrigId finding no duplicated element after the simulated drag, and this is one of many skipped frame drag, resize and ordering tests in the file, including one with a FIXME saying its behaviour works in the browser but fails in tests.
+  - packages/excalidraw/tests/element/frame.test.tsx:1292 (skipped-test)
+- excalidraw: 1 alarm: The test expects the original element to leave the frame and its copy to stay.
+  - packages/excalidraw/tests/element/frame.test.tsx:1306 (skipped-test)
+- excalidraw: 1 alarm: a todo has no test body to run
+  - packages/excalidraw/tests/element/linearElementEditor.test.tsx:1373 (skipped-test)
+- excalidraw: 1 alarm: The skip is deliberate: its TODO says to enable the test only after single text element flipping is added, and text elements are resized through a separate resizeSingleTextElement function where a search found no flip handling.
+  - packages/excalidraw/tests/element/resize.test.tsx:848 (skipped-test)
+- excalidraw: 1 alarm: The skipped test fails because of its own setup: it calls h.app.scene.mutateElement without ever rendering the app, so h.app is undefined, and no fix in sortElements.ts can make it pass unchanged.
+  - packages/excalidraw/tests/element/sortElements.test.ts:383 (skipped-test)
+- excalidraw: 1 alarm: This is a manual performance benchmark whose comment ties its expected timing to one developer's PC, so the skip looks deliberate.
+  - packages/excalidraw/tests/element/sortElements.test.ts:411 (skipped-test)
+- excalidraw: 1 alarm: The test deliberately calls getLineHeight() without its required fontFamily argument to check the runtime fallback to the default font's line height, so the type error is expected.
+  - packages/excalidraw/tests/element/textElement.test.ts:238 (ts-ignore)
+- excalidraw: 1 alarm: The suppression is deliberate: this test asserts at the type level that a deleted element cannot be assigned to NonDeletedExcalidrawElement, so the reported type error is exactly the behaviour being checked.
+  - packages/excalidraw/tests/element/typeChecks.test.ts:89 (ts-expect-error)
+- excalidraw: 1 alarm: The suppression is a deliberate type-level assertion: the test checks that a generic ExcalidrawElement cannot be assigned to NonDeletedExcalidrawElement, and the directive would itself raise an error if that ever became allowed.
+  - packages/excalidraw/tests/element/typeChecks.test.ts:93 (ts-expect-error)
+- excalidraw: 1 alarm: The code is valid TypeScript: the pinned Prettier 2.6.2 cannot parse the instantiation expression \`typeof h.app.scene.mutateElement\<T\>\`, so the suppression works around a tool limit and hides no bug.
+  - packages/excalidraw/tests/helpers/api.ts:120 (eslint-disable)
+- excalidraw: 1 alarm: The error comes from TypeScript being unable to prove that the default "rectangle" matches the generic T; at run time the default is correct for callers that omit type, since T then also defaults to "rectangle".
+  - packages/excalidraw/tests/helpers/api.ts:177 (ts-ignore)
+- excalidraw: 1 alarm: The skip looks deliberate: a TODO marks the test as one to tag "noncritical" after the vitest 4 migration.
+  - packages/excalidraw/tests/history.test.tsx:3140 (skipped-test)
+- excalidraw: 1 alarm: The suppression is deliberate: its comment says \`snapBackDebounced\` is private, and bracket access lets the test flush the debounce without TypeScript rejecting it, which dot notation would trigger.
+  - packages/excalidraw/tests/minimap.test.tsx:362 (eslint-disable)
+- excalidraw: 1 alarm: \`elementRenderOverrides\` is a private field on \`App\` (App.tsx line 700), so the test uses bracket access on purpose to read it, and dot notation would be a TypeScript error.
+  - packages/excalidraw/tests/renderOverrides.test.tsx:62 (eslint-disable)
+- excalidraw: 1 alarm: The bracket access is a deliberate, documented way for the test to reach the private snapBackDebounced member and simulate the debounce delay elapsing; switching to dot notation would cause a TypeScript private-access error.
+  - packages/excalidraw/tests/scrollConstraints.test.tsx:1104 (eslint-disable)
+- excalidraw: 1 alarm: The bracket access is a deliberate, documented way for the test to reach the private snapBackDebounced member and simulate the debounce elapsing; dot notation would be a TypeScript private-access error.
+  - packages/excalidraw/tests/scrollConstraints.test.tsx:1146 (eslint-disable)
+- excalidraw: 1 alarm: The skipped test makes two identical calls to getElementsWithinSelection and expects different results, because the editingGroupId argument is commented out until nested group handling is implemented, so it cannot pass unchanged.
+  - packages/excalidraw/tests/selection.test.tsx:1148 (skipped-test)
+- excalidraw: 1 alarm: The suppression is deliberate: it covers an intentional console.debug diagnostic that reports when an idle worker is released from the pool after its timeout.
+  - packages/excalidraw/workers.ts:119 (eslint-disable)
+- excalidraw: 1 alarm: The suppression is deliberate and explained in the file: the loop callbacks run synchronously within each iteration, so they never see a stale 'y' or 'activeEdges' and there is no real bug behind the warning.
+  - packages/sloppy/src/hachure.ts:5 (eslint-disable)
+- excalidraw: 1 alarm: The suppression is deliberate and explained in the file: the flagged callbacks run synchronously inside each loop iteration, so they never see a stale cx or cy and there is no real bug.
+  - packages/sloppy/src/pathData/absolutize.ts:5 (eslint-disable)
+- excalidraw: 1 alarm: The suppression is deliberate: the test passes x/y together with maxWidthOrHeight, a combination the types forbid on purpose, to check that untyped JS callers get a warning and the values are ignored.
+  - packages/utils/tests/export.test.ts:120 (ts-expect-error)
+- excalidraw: 1 alarm: The skip is deliberate: tests run in jsdom with vitest-canvas-mock, whose canvas.toBlob does not produce a real PNG, so encodePngMetadata correctly rejects the blob with "Missing PNG end chunk".
+  - packages/utils/tests/utils.unmocked.test.ts:47 (skipped-test)
+- uptime-kuma: 25 alarms: this repo has no types check that could hear it
+  - extra/remove-2fa.mts:6 (ts-ignore)
+  - extra/remove-2fa.mts:9 (ts-ignore)
+  - extra/reset-password.mts:10 (ts-ignore)
+  - extra/reset-password.mts:13 (ts-ignore)
+  - server/auth.ts:10 (ts-ignore)
+  - server/better-auth.ts:4 (ts-ignore)
+  - server/better-auth.ts:15 (ts-ignore)
+  - server/better-auth.ts:18 (ts-ignore)
+  - server/better-auth.ts:436 (ts-ignore)
+  - server/routers/better-auth-router.ts:8 (ts-ignore)
+  - test/backend-test/test-api.ts:12 (ts-ignore)
+  - test/backend-test/test-better-auth-cookie-secure.ts:10 (ts-ignore)
+  - test/backend-test/test-better-auth-disabled-paths.ts:5 (ts-ignore)
+  - test/backend-test/test-better-auth-two-factor.ts:9 (ts-ignore)
+  - test/backend-test/test-better-auth.ts:10 (ts-ignore)
+  - test/backend-test/test-initial-admin.ts:9 (ts-ignore)
+  - test/backend-test/test-mcp.ts:12 (ts-ignore)
+  - test/backend-test/test-migration-v2-to-v3.ts:16 (ts-ignore)
+  - test/backend-test/test-migration-v2-to-v3.ts:18 (ts-ignore)
+  - test/backend-test/test-need-setup-legacy.ts:7 (ts-ignore)
+  - test/backend-test/test-push-api.ts:10 (ts-ignore)
+  - test/backend-test/test-push-prometheus.ts:11 (ts-ignore)
+  - test/backend-test/test-remove-2fa.ts:9 (ts-ignore)
+  - test/backend-test/test-remove-2fa.ts:12 (ts-ignore)
+  - test/backend-test/test-remove-2fa.ts:15 (ts-ignore)
+- uptime-kuma: 5 alarms: the repo's lint check does not cover this file
+  - server/modules/prometheus-api-metrics/default-metrics.js:150 (eslint-disable)
+  - server/modules/prometheus-api-metrics/default-metrics.js:161 (eslint-disable)
+  - server/uptime-kuma-server.ts:631 (eslint-disable)
+  - src/util.ts:1 (eslint-disable)
+  - src/util.ts:467 (eslint-disable)
+- uptime-kuma: 4 alarms: the doorman turned away 2 attempts, the last because: changes how the code behaves without adding a test
+  - server/proxy.js:119 (eslint-disable)
+  - server/proxy.js:121 (eslint-disable)
+  - server/proxy.js:138 (eslint-disable)
+  - src/components/PingChart.vue:233 (eslint-disable)
+- uptime-kuma: 1 alarm: The suppression is deliberate: start\_time is the actual database column name returned by the query, so the camelcase warning is only a naming matter and hides no real defect.
+  - db/knex\_migrations/2025-06-13-0000-maintenance-add-last-start.js:15 (eslint-disable)
+- uptime-kuma: 1 alarm: The suppression is deliberate: start\_time is the real database column name, destructured in a migration that has already shipped, so the warning is only about naming style.
+  - db/knex\_migrations/2025-06-13-0000-maintenance-add-last-start.js:17 (eslint-disable)
+- uptime-kuma: 1 alarm: The loose comparison is deliberate: the environment variable is always a string while the monitor id is a number, so \`==\` correctly matches them in this debug-only logging check.
+  - server/model/monitor.js:737 (eslint-disable)
+- uptime-kuma: 1 alarm: The suppression is deliberate: v-html is needed to render incident Markdown, and getIncidentHTML already passes the marked output through DOMPurify.sanitize before it reaches the page.
+  - src/components/IncidentHistory.vue:49 (eslint-disable)
+- uptime-kuma: 1 alarm: The suppression is deliberate and documented: this unscoped style block imports the global app.scss, so adding \`scoped\` would rewrite those global selectors to match only this component and could change how the dropdown and its slotted content look.
+  - src/components/MonitorListFilterDropdown.vue:58 (eslint-disable)
+- uptime-kuma: 1 alarm: FRONTEND\_VERSION is a compile-time constant that Vite's define option replaces with a static value during the frontend build, as the comment above the method says, so no-undef is a false positive here.
+  - src/mixins/socket.js:764 (eslint-disable)
+- uptime-kuma: 1 alarm: The suppression is deliberate: descriptionHTML renders the monitor description as Markdown and already passes the output through DOMPurify.sanitize before it reaches v-html, so there is no real XSS problem to fix.
+  - src/pages/Details.vue:14 (eslint-disable)
+- uptime-kuma: 1 alarm: The side effect is deliberate: the comment says it refreshes the screenshot's cache-busting time whenever a new heartbeat arrives, and cacheTime is used only by screenshotURL.
+  - src/pages/Details.vue:534 (eslint-disable)
+- uptime-kuma: 1 alarm: The suppression is deliberate: getIncidentHTML renders the incident's Markdown with marked and passes it through DOMPurify.sanitize before it reaches v-html, so the reported XSS risk is already handled.
+  - src/pages/StatusPage.vue:346 (eslint-disable)
+- uptime-kuma: 1 alarm: The suppression is deliberate: maintenanceHTML() renders the maintenance description as Markdown and passes the result through DOMPurify.sanitize before it reaches v-html, so the reported XSS risk is already handled.
+  - src/pages/StatusPage.vue:436 (eslint-disable)
+- uptime-kuma: 1 alarm: The suppression is deliberate: descriptionHTML renders the Markdown description with marked and passes the result through DOMPurify.sanitize before it reaches v-html, so the reported XSS risk is already handled.
+  - src/pages/StatusPage.vue:452 (eslint-disable)
+- uptime-kuma: 1 alarm: The suppression is deliberate: footerHTML renders the user's Markdown footer and already passes it through DOMPurify.sanitize(marked(...)) before v-html, so the reported XSS risk is handled.
+  - src/pages/StatusPage.vue:577 (eslint-disable)
+- uptime-kuma: 1 alarm: a conditional skip, decided while the tests run
+  - test/e2e/specs/setup-process.once.js:5 (skipped-test)
+
+## Never finished (0)
+
+None. Every alarm got an answer.
+
+## Crashes and resumes (0)
+
+None. The night shift stayed on its feet.
+
+## Usage-limit waits (0)
+
+None. The plan lasted all night.
+
+## Duty rounds after the work was done (11)
+
+- One look at SonarQube and at failed calls every 15 minutes
+  - 07:16 excalidraw: SonarQube has not analyzed this: the project has no analysis at all, 1 failed Tirion calls to retry; uptime-kuma: SonarQube has not analyzed this: the project has no analysis at all, 0 failed Tirion calls to retry
+  - 07:31 excalidraw: SonarQube has not analyzed this: the project has no analysis at all, 0 failed Tirion calls to retry; uptime-kuma: SonarQube has not analyzed this: the project has no analysis at all, 0 failed Tirion calls to retry
+  - 07:46 excalidraw: SonarQube has not analyzed this: the project has no analysis at all, 0 failed Tirion calls to retry; uptime-kuma: SonarQube has not analyzed this: the project has no analysis at all, 0 failed Tirion calls to retry
+  - 08:01 excalidraw: SonarQube has not analyzed this: the project has no analysis at all, 0 failed Tirion calls to retry; uptime-kuma: SonarQube has not analyzed this: the project has no analysis at all, 0 failed Tirion calls to retry
+  - 08:16 excalidraw: SonarQube has not analyzed this: the project has no analysis at all, 0 failed Tirion calls to retry; uptime-kuma: SonarQube has not analyzed this: the project has no analysis at all, 0 failed Tirion calls to retry
+  - 08:31 excalidraw: SonarQube has not analyzed this: the project has no analysis at all, 0 failed Tirion calls to retry; uptime-kuma: SonarQube has not analyzed this: the project has no analysis at all, 0 failed Tirion calls to retry
+  - 08:46 excalidraw: SonarQube has not analyzed this: the project has no analysis at all, 0 failed Tirion calls to retry; uptime-kuma: SonarQube has not analyzed this: the project has no analysis at all, 0 failed Tirion calls to retry
+  - 09:01 excalidraw: SonarQube has not analyzed this: the project has no analysis at all, 0 failed Tirion calls to retry; uptime-kuma: SonarQube has not analyzed this: the project has no analysis at all, 0 failed Tirion calls to retry
+  - 09:16 excalidraw: SonarQube has not analyzed this: the project has no analysis at all, 0 failed Tirion calls to retry; uptime-kuma: SonarQube has not analyzed this: the project has no analysis at all, 0 failed Tirion calls to retry
+  - 09:31 excalidraw: SonarQube has not analyzed this: the project has no analysis at all, 0 failed Tirion calls to retry; uptime-kuma: SonarQube has not analyzed this: the project has no analysis at all, 0 failed Tirion calls to retry
+  - 09:46 excalidraw: SonarQube has not analyzed this: the project has no analysis at all, 0 failed Tirion calls to retry; uptime-kuma: SonarQube has not analyzed this: the project has no analysis at all, 0 failed Tirion calls to retry

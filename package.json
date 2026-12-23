@@ -1,0 +1,30 @@
+{
+  "name": "unsnooze",
+  "version": "0.1.0",
+  "private": true,
+  "description": "An Omega agent team that works overnight on suppressed warnings.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "unsnooze": "node --env-file-if-exists=.env src/cli.ts",
+    "lint": "eslint --max-warnings=0 .",
+    "typecheck": "tsc",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "check": "npm run lint && npm run typecheck && npm test"
+  },
+  "dependencies": {
+    "@future-agi/omega-core": "1.9.0",
+    "@future-agi/omega-memory": "1.9.0",
+    "@future-agi/omega-sdk": "1.9.0",
+    "typescript": "5.9.3"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "@types/node": "22.20.8",
+    "eslint": "9.39.5",
+    "typescript-eslint": "8.77.0"
+  }
+}

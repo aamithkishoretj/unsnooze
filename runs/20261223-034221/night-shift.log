@@ -1,0 +1,791 @@
+2026-12-23T03:42:26+05:30  Night shift: run 20261223-034221 starts, until 23/12/2026, 10:12:21 am
+2026-12-23T03:42:26+05:30  Clerk: getting aamithkishoretj/excalidraw ready
+2026-12-23T03:42:29+05:30  Clerk: scanning aamithkishoretj/excalidraw at c2afe49b0
+2026-12-23T03:42:32+05:30  Listener: baseline lint on untouched aamithkishoretj/excalidraw
+2026-12-23T03:42:50+05:30  Listener: baseline types on untouched aamithkishoretj/excalidraw
+2026-12-23T03:43:23+05:30  Listener: baseline tests on untouched aamithkishoretj/excalidraw
+2026-12-23T03:48:06+05:30  Listener: 1 test files already fail on untouched code: packages/excalidraw/tests/fonts.test.ts
+2026-12-23T03:48:06+05:30  Clerk -> Listener: aamithkishoretj/excalidraw: 126 alarms numbered, 119 to try
+2026-12-23T03:48:06+05:30  Listener: trying alarm 6 of 126: eslint-disable at excalidraw-app/app-jotai.ts:1
+2026-12-23T03:48:12+05:30  Listener -> Triage: alarm 6 of 126 is ringing
+2026-12-23T03:48:12+05:30  Listener: trying alarm 7 of 126: ts-ignore at excalidraw-app/app-jotai.ts:28
+2026-12-23T03:48:38+05:30  Listener -> Triage: alarm 7 of 126 is ringing
+2026-12-23T03:48:38+05:30  Listener: trying alarm 8 of 126: eslint-disable at excalidraw-app/app-jotai.ts:33
+2026-12-23T03:48:44+05:30  Listener -> Triage: alarm 8 of 126 is ringing
+2026-12-23T03:48:44+05:30  Listener: trying alarm 9 of 126: ts-ignore at excalidraw-app/collab/Collab.tsx:781
+2026-12-23T03:49:13+05:30  Listener -> Triage: alarm 9 of 126 is ringing
+2026-12-23T03:49:13+05:30  Listener: trying alarm 10 of 126: eslint-disable at excalidraw-app/tests/collab.test.tsx:94
+2026-12-23T03:49:46+05:30  Listener -> Triage: alarm 10 of 126 is ringing
+2026-12-23T03:49:46+05:30  Listener: trying alarm 11 of 126: eslint-disable at excalidraw-app/tests/collab.test.tsx:133
+2026-12-23T03:50:21+05:30  Listener -> Triage: alarm 11 of 126 is ringing
+2026-12-23T03:50:21+05:30  Listener: trying alarm 12 of 126: eslint-disable at excalidraw-app/tests/collab.test.tsx:148
+2026-12-23T03:50:55+05:30  Listener -> Triage: alarm 12 of 126 is ringing
+2026-12-23T03:50:55+05:30  Listener: trying alarm 13 of 126: eslint-disable at packages/common/debug.ts:146
+2026-12-23T03:51:01+05:30  Listener -> Triage: alarm 13 of 126 is ringing
+2026-12-23T03:51:01+05:30  Listener: trying alarm 14 of 126: eslint-disable at packages/common/debug.ts:149
+2026-12-23T03:51:07+05:30  Listener -> Triage: alarm 14 of 126 is ringing
+2026-12-23T03:51:07+05:30  Listener: trying alarm 15 of 126: eslint-disable at packages/common/src/utils.ts:1161
+2026-12-23T03:51:13+05:30  Listener -> Triage: alarm 15 of 126 is ringing
+2026-12-23T03:51:14+05:30  Triage: reading alarm 6 of 126
+2026-12-23T03:51:22+05:30  Triage: alarm 6 of 126 stays snoozed: This file is the app-specific "app-jotai" wrapper that the lint rule tells everyone else to use, so it has to import from "jotai" directly. The suppression is deliberate and there is no underlying problem to fix.
+2026-12-23T03:51:22+05:30  Triage: reading alarm 7 of 126
+2026-12-23T03:51:37+05:30  Triage -> Fixer: alarm 7 of 126 should be fixed: The error occurs because the typeof check narrows initialValue to `(T & Function) | (() => T)`, and the `T & Function` part has no call signature. Replacing the blanket ts-ignore with a narrow cast, `setValue((initialValue as () => T)())`, states the intended lazy-initializer contract and restores type checking on that line, with no change at run time.
+2026-12-23T03:51:37+05:30  Triage: reading alarm 8 of 126
+2026-12-23T03:51:47+05:30  Triage: alarm 8 of 126 stays snoozed: The empty dependency array looks deliberate: the hook sets the atom's initial value once, on mount. Adding `initialValue` as a dependency would re-run the effect whenever a caller passes a new inline function or object, overwriting later state and possibly causing a render loop.
+2026-12-23T03:51:47+05:30  Triage: reading alarm 9 of 126
+2026-12-23T03:51:57+05:30  Triage: alarm 9 of 126 stays snoozed: The suppression is deliberate: its comment marks the misspelled `socketID` fallback as legacy handling (#2094, #2097), apparently for messages that carry the old field name. Removing the fallback could break cursor updates from such clients, and typing the legacy field would only silence the checker without fixing a real defect.
+2026-12-23T03:51:57+05:30  Triage: reading alarm 10 of 126
+2026-12-23T03:52:09+05:30  Triage: alarm 10 of 126 stays snoozed: scheduledMicroActions is a private field of the Store class in packages/history/src/store.ts, and the test uses bracket access on purpose because dot notation would be a TypeScript private-access error. Removing the suppression would mean making the field public or adding a test-only accessor, which widens the API without fixing any real problem.
+2026-12-23T03:52:09+05:30  Triage: reading alarm 11 of 126
+2026-12-23T03:52:20+05:30  Triage: alarm 11 of 126 stays snoozed: scheduledMicroActions is a private field of the Store class (packages/history/src/store.ts, line 45), and the test uses bracket access on purpose because dot notation would be a TypeScript private-access error. Removing the suppression properly would mean making internal state public just for a test, so there is no real problem to fix.
+2026-12-23T03:52:20+05:30  Triage: reading alarm 12 of 126
+2026-12-23T03:52:32+05:30  Triage: alarm 12 of 126 stays snoozed: scheduledMicroActions is declared private on the Store class in packages/history/src/store.ts, so the test uses bracket notation deliberately to inspect it, and switching to dot notation would be a TypeScript error. Removing the suppression properly would mean widening the Store's API just for a test, with no real problem solved.
+2026-12-23T03:52:32+05:30  Triage: reading alarm 13 of 126
+2026-12-23T03:52:41+05:30  Triage: alarm 13 of 126 stays snoozed: The suppression is deliberate: perfWrap is a method of the Debug helper class whose whole purpose is to time a function with console.time/console.timeEnd and print the result to the console. There is no underlying bug, and removing the console call would break the helper.
+2026-12-23T03:52:41+05:30  Triage: reading alarm 14 of 126
+2026-12-23T03:52:49+05:30  Triage: alarm 14 of 126 stays snoozed: The suppression is deliberate: perfWrap is a method of the Debug developer utility whose whole purpose is to time a function with console.time/console.timeEnd and print the result to the console. Removing the console call would break the helper, and there is no underlying bug that a small change would solve.
+2026-12-23T03:52:49+05:30  Triage: reading alarm 15 of 126
+2026-12-23T03:53:00+05:30  Triage -> Fixer: alarm 15 of 126 should be fixed: The inferred `_` is never used, so `~brand${infer _}` can be written as `~brand${string}`, which matches the same keys and makes the suppression unnecessary. This is a one-line, type-only change with no effect at run time.
+2026-12-23T03:53:00+05:30  Fixer: fixing alarm 7 of 126, attempt 1 of 2
+2026-12-23T03:53:21+05:30  Fixer -> Doorman: fixing alarm 7 of 126, attempt 1 of 2: please check the diff
+2026-12-23T03:53:21+05:30  Doorman: checking the fix for 7
+2026-12-23T03:57:28+05:30  Doorman: committing 7
+2026-12-23T03:57:29+05:30  Doorman -> Night shift: accepted fixed 7 as 1d80c3cbf
+2026-12-23T03:57:29+05:30  Night shift: pushing 1d80c3cbf to aamithkishoretj/excalidraw
+2026-12-23T03:57:32+05:30  Night shift: opening the pull request on aamithkishoretj/excalidraw
+2026-12-23T03:57:36+05:30  Night shift: draft pull request: https://github.com/aamithkishoretj/excalidraw/pull/2
+2026-12-23T03:57:36+05:30  Listener: trying alarm 16 of 126: eslint-disable at packages/common/src/utils.ts:1167
+2026-12-23T03:57:43+05:30  Listener -> Triage: alarm 16 of 126 is ringing
+2026-12-23T03:57:43+05:30  Listener: trying alarm 17 of 126: eslint-disable at packages/common/tests/url.test.tsx:8
+2026-12-23T03:57:49+05:30  Listener -> Triage: alarm 17 of 126 is ringing
+2026-12-23T03:57:49+05:30  Listener: trying alarm 18 of 126: eslint-disable at packages/common/tests/url.test.tsx:10
+2026-12-23T03:57:55+05:30  Listener -> Triage: alarm 18 of 126 is ringing
+2026-12-23T03:57:55+05:30  Listener: trying alarm 19 of 126: eslint-disable at packages/element/src/Scene.ts:93
+2026-12-23T03:58:03+05:30  Listener -> Triage: alarm 19 of 126 is ringing
+2026-12-23T03:58:03+05:30  Listener: trying alarm 20 of 126: eslint-disable at packages/element/src/binding.ts:650
+2026-12-23T03:58:09+05:30  Listener -> Triage: alarm 20 of 126 is ringing
+2026-12-23T03:58:09+05:30  Listener: trying alarm 21 of 126: eslint-disable at packages/element/src/binding.ts:658
+2026-12-23T03:58:16+05:30  Listener -> Triage: alarm 21 of 126 is ringing
+2026-12-23T03:58:16+05:30  Listener: trying alarm 22 of 126: ts-ignore at packages/element/src/linearElementEditor.ts:218
+2026-12-23T03:58:44+05:30  Listener -> Triage: alarm 22 of 126 is ringing
+2026-12-23T03:58:44+05:30  Listener: trying alarm 23 of 126: ts-ignore at packages/element/src/newElement.ts:134
+2026-12-23T03:58:51+05:30  Listener -> Triage: alarm 23 of 126 is ringing
+2026-12-23T03:58:51+05:30  Listener: trying alarm 24 of 126: ts-ignore at packages/element/src/renderElement.ts:1415
+2026-12-23T03:58:58+05:30  Listener -> Fixer: alarm 24 of 126 is silent and can be removed
+2026-12-23T03:58:58+05:30  Listener: trying alarm 25 of 126: eslint-disable at packages/element/src/textWrapping.ts:109
+2026-12-23T03:59:04+05:30  Listener -> Fixer: alarm 25 of 126 is silent and can be removed
+2026-12-23T03:59:04+05:30  Triage: reading alarm 16 of 126
+2026-12-23T03:59:16+05:30  Triage -> Fixer: alarm 16 of 126 should be fixed: The inferred type variable `_` is never used, so `~brand~${infer _}` can be written as `~brand~${string}`, which matches the same keys and removes the need for the suppression. This is a one-line, type-only change with no effect at run time.
+2026-12-23T03:59:16+05:30  Triage: reading alarm 17 of 126
+2026-12-23T03:59:24+05:30  Triage: alarm 17 of 126 stays snoozed: The suppression is deliberate: the test needs a literal javascript: URL as input to check that normalizeLink sanitizes it, and the string is never executed. There is no real problem in the code behind the warning, and rewriting the string just to avoid the lint rule would only make the test less clear.
+2026-12-23T03:59:24+05:30  Triage: reading alarm 18 of 126
+2026-12-23T03:59:32+05:30  Triage: alarm 18 of 126 stays snoozed: The suppression is deliberate: the test needs a literal `javascript:` prefix to check that normalizeLink sanitizes script URLs, and the string is only compared, never executed. There is no real problem behind the warning, and avoiding the literal would only make the test less clear.
+2026-12-23T03:59:32+05:30  Triage: reading alarm 19 of 126
+2026-12-23T03:59:42+05:30  Triage: alarm 19 of 126 stays snoozed: The unused type alias `_` is a deliberate compile-time assertion that `hashSelectionOpts` hashes every expected option key, as the comment above it says. It is meant to be unused and has no effect at run time, so the suppression hides no real problem.
+2026-12-23T03:59:42+05:30  Triage: reading alarm 20 of 126
+2026-12-23T03:59:55+05:30  Triage -> Fixer: alarm 20 of 126 should be fixed: The inner `if (oppositeBinding.mode === "orbit")` branch always returns, so the `else` is redundant. Removing it and dedenting its body lets the suppression go with a tiny edit that does not change runtime behaviour.
+2026-12-23T03:59:55+05:30  Triage: reading alarm 21 of 126
+2026-12-23T04:00:10+05:30  Triage: alarm 21 of 126 stays snoozed: The suppression looks deliberate: the explicit if/else branches, each with its own comment, lay out the binding cases (same element, different or nested element, no binding), and every branch already returns correctly, so there is no bug behind the warning. Removing this else would change only style, and it would probably make the same rule flag the enclosing else as well, forcing more restructuring of delicate binding logic for no functional gain.
+2026-12-23T04:00:10+05:30  Triage: reading alarm 22 of 126
+2026-12-23T04:00:33+05:30  Triage: alarm 22 of 126 stays snoozed: The suppression is deliberate: `pointerDownState` is a deprecated placeholder typed `never` after the rename to `initialState`, it is intentionally never assigned, and a search found no code reading it from the linear element editor. There is no real bug behind the warning, and adding `!` would only silence the same check another way, while removing the field would drop the deprecation marker for outside users of the class.
+2026-12-23T04:00:33+05:30  Triage: reading alarm 23 of 126
+2026-12-23T04:00:47+05:30  Triage -> Fixer: alarm 23 of 126 should be fixed: Linear, arrow and freedraw constructors do pass `points` through to `_newElementBase`, but its parameter type leaves the property out, so the diagnostic log needs the suppression to read it. Narrowing with `"points" in rest ? rest.points : undefined` in that one log statement makes the access type-safe and logs the same value as today.
+2026-12-23T04:00:47+05:30  Fixer: fixing alarm 15 of 126, attempt 1 of 2
+2026-12-23T04:01:06+05:30  Fixer -> Doorman: fixing alarm 15 of 126, attempt 1 of 2: please check the diff
+2026-12-23T04:01:06+05:30  Doorman: checking the fix for 15
+2026-12-23T04:05:40+05:30  Doorman: committing 15
+2026-12-23T04:05:41+05:30  Doorman -> Night shift: accepted fixed 15 as 9d3a1e4da
+2026-12-23T04:05:41+05:30  Night shift: pushing 9d3a1e4da to aamithkishoretj/excalidraw
+2026-12-23T04:05:44+05:30  Listener: trying alarm 26 of 126: ts-ignore at packages/element/tests/sizeHelpers.test.ts:11
+2026-12-23T04:06:08+05:30  Listener -> Fixer: alarm 26 of 126 is silent and can be removed
+2026-12-23T04:06:08+05:30  Listener: trying alarm 27 of 126: eslint-disable at packages/excalidraw/actions/actionProperties.tsx:1624
+2026-12-23T04:06:18+05:30  Listener -> Fixer: alarm 27 of 126 is silent and can be removed
+2026-12-23T04:06:18+05:30  Listener: trying alarm 28 of 126: eslint-disable at packages/excalidraw/actions/actionProperties.tsx:1753
+2026-12-23T04:06:28+05:30  Listener -> Triage: alarm 28 of 126 is ringing
+2026-12-23T04:06:28+05:30  Listener: trying alarm 29 of 126: eslint-disable at packages/excalidraw/actions/actionProperties.tsx:1792
+2026-12-23T04:06:38+05:30  Listener -> Fixer: alarm 29 of 126 is silent and can be removed
+2026-12-23T04:06:38+05:30  Listener: trying alarm 30 of 126: ts-ignore at packages/excalidraw/clipboard.ts:276
+2026-12-23T04:07:03+05:30  Listener -> Triage: alarm 30 of 126 is ringing
+2026-12-23T04:07:03+05:30  Listener: trying alarm 31 of 126: eslint-disable at packages/excalidraw/components/App.modifiers.ts:33
+2026-12-23T04:07:08+05:30  Listener -> Triage: alarm 31 of 126 is ringing
+2026-12-23T04:07:08+05:30  Listener: trying alarm 32 of 126: eslint-disable at packages/excalidraw/components/CommandPalette/CommandPalette.tsx:752
+2026-12-23T04:07:22+05:30  Listener -> Triage: alarm 32 of 126 is ringing
+2026-12-23T04:07:22+05:30  Listener: trying alarm 33 of 126: eslint-disable at packages/excalidraw/components/ConvertElementTypePopup.tsx:792
+2026-12-23T04:07:29+05:30  Listener -> Triage: alarm 33 of 126 is ringing
+2026-12-23T04:07:29+05:30  Listener: trying alarm 34 of 126: eslint-disable at packages/excalidraw/components/FontPicker/FontPickerList.tsx:369
+2026-12-23T04:07:36+05:30  Listener -> Triage: alarm 34 of 126 is ringing
+2026-12-23T04:07:36+05:30  Listener: trying alarm 35 of 126: eslint-disable at packages/excalidraw/components/FontPicker/FontPickerList.tsx:436
+2026-12-23T04:07:43+05:30  Listener -> Triage: alarm 35 of 126 is ringing
+2026-12-23T04:07:43+05:30  Triage: reading alarm 28 of 126
+2026-12-23T04:07:53+05:30  Triage: alarm 28 of 126 stays snoozed: The suppression is deliberate: the comment above it says the effect must run only when the internal batchedData state changes, and updateData and refreshCachedElements appear to be recreated on each render, so listing them would re-run the effect on unrelated renders. The effect runs in the same render that changes batchedData, so it already sees current values, and satisfying the rule would mean a risky restructuring of the font hover preview and undo logic with no demonstrated bug to fix.
+2026-12-23T04:07:53+05:30  Triage: reading alarm 30 of 126
+2026-12-23T04:07:53+05:30  Triage: could not read SonarQube issues, going on without them: fetch failed
+2026-12-23T04:08:06+05:30  Triage: alarm 30 of 126 stays snoozed: The suppressed check is a deliberate runtime feature test: TypeScript's DOM types say navigator.clipboard.read always exists, but some browsers lack it, so the error is a false positive and calling or removing the check would be wrong. The surrounding fallback does look muddled (the DataError branch only runs when read is missing), but changing it would alter paste error handling across browsers, and the intended behavior is not clear enough to do that safely.
+2026-12-23T04:08:06+05:30  Triage: reading alarm 31 of 126
+2026-12-23T04:08:14+05:30  Triage: alarm 31 of 126 stays snoozed: The suppression is deliberate and explained: useHeld is a genuine custom hook called from function components, and the lint rule only complains because it is written as a class method. The hooks are called unconditionally at the top level, so there is no runtime bug to fix, and moving the hook out of the class would only be an API reshuffle to satisfy the linter.
+2026-12-23T04:08:14+05:30  Triage: reading alarm 32 of 126
+2026-12-23T04:08:24+05:30  Triage: alarm 32 of 126 stays snoozed: The suppression is deliberate and documented: availabilityKey is an extra dependency that makes the memo recompute when the scene, selection or view mode changes, so recent commands don't go stale while the palette is open. Removing it as the rule suggests would bring that staleness back, and restructuring the code only to satisfy the linter would add risk without fixing a real problem.
+2026-12-23T04:08:24+05:30  Triage: reading alarm 33 of 126
+2026-12-23T04:08:37+05:30  Triage: alarm 33 of 126 stays snoozed: The suppression is deliberate and purely stylistic: the nested if keeps the "absorb leg 1" branch symmetrical with the "absorb leg 2" branch and gives its comment a clear place, so flattening it to else-if would fix no real problem. Separately, the loops compare against a[0]/a[1] while a is the same array as the last clean point, so the first write changes the value being compared and the slide may stop early, but that is a different issue from this warning and would need its own riskier geometry change.
+2026-12-23T04:08:37+05:30  Triage: reading alarm 34 of 126
+2026-12-23T04:08:48+05:30  Triage: alarm 34 of 126 stays snoozed: The suppression looks deliberate: the comment above the effect says the list should scroll only when the picker opens or the highlight moves by keyboard, so the effect is keyed on hoveredFontValue alone. isFirstFontHovered is only read to choose the scroll alignment and is current whenever the effect runs, so there is no stale-value bug to fix, and adding it as a dependency could cause an extra scroll if the list changes while a reveal is still pending.
+2026-12-23T04:08:48+05:30  Triage: reading alarm 35 of 126
+2026-12-23T04:09:01+05:30  Triage: alarm 35 of 126 stays snoozed: The effect is deliberately mount/unmount only: it signals the popup opening once and closing once, while FontPicker passes new inline onOpen/onClose arrows on every render, so listing them as dependencies would re-run close and open on re-renders, clearing the cached elements and disrupting the font preview. The parent's popup handler already reads state through the stable app handle to cope with older closures, so I found no real bug that a small, safe change would fix.
+2026-12-23T04:09:01+05:30  Fixer: fixing alarm 16 of 126, attempt 1 of 2
+2026-12-23T04:09:21+05:30  Fixer -> Doorman: fixing alarm 16 of 126, attempt 1 of 2: please check the diff
+2026-12-23T04:09:21+05:30  Doorman: checking the fix for 16
+2026-12-23T04:13:50+05:30  Doorman: committing 16
+2026-12-23T04:13:51+05:30  Doorman -> Night shift: accepted fixed 16 as 69ded1e14
+2026-12-23T04:13:51+05:30  Night shift: pushing 69ded1e14 to aamithkishoretj/excalidraw
+2026-12-23T04:13:54+05:30  Listener: trying alarm 36 of 126: eslint-disable at packages/excalidraw/components/FontPicker/useFontCatalog.tsx:250
+2026-12-23T04:14:00+05:30  Listener -> Triage: alarm 36 of 126 is ringing
+2026-12-23T04:14:00+05:30  Listener: trying alarm 37 of 126: eslint-disable at packages/excalidraw/components/LibraryMenuItems.tsx:92
+2026-12-23T04:14:10+05:30  Listener -> Triage: alarm 37 of 126 is ringing
+2026-12-23T04:14:10+05:30  Listener: trying alarm 38 of 126: eslint-disable at packages/excalidraw/components/SVGLayer.tsx:27
+2026-12-23T04:14:16+05:30  Listener -> Triage: alarm 38 of 126 is ringing
+2026-12-23T04:14:16+05:30  Listener: trying alarm 39 of 126: eslint-disable at packages/excalidraw/components/TTDDialog/CodeMirrorEditor.tsx:188
+2026-12-23T04:14:23+05:30  Listener -> Triage: alarm 39 of 126 is ringing
+2026-12-23T04:14:23+05:30  Listener: trying alarm 40 of 126: eslint-disable at packages/excalidraw/components/TTDDialog/hooks/useTextGeneration.ts:105
+2026-12-23T04:14:30+05:30  Listener -> Triage: alarm 40 of 126 is ringing
+2026-12-23T04:14:30+05:30  Listener: trying alarm 41 of 126: eslint-disable at packages/excalidraw/components/TTDDialog/useTTDChatStorage.ts:80
+2026-12-23T04:14:36+05:30  Listener -> Triage: alarm 41 of 126 is ringing
+2026-12-23T04:14:36+05:30  Listener: trying alarm 42 of 126: eslint-disable at packages/excalidraw/components/TTDDialog/useTTDChatStorage.ts:150
+2026-12-23T04:14:42+05:30  Listener -> Triage: alarm 42 of 126 is ringing
+2026-12-23T04:14:42+05:30  Listener: trying alarm 43 of 126: eslint-disable at packages/excalidraw/components/TopPicksDnD/topPicksDnD.tsx:701
+2026-12-23T04:14:48+05:30  Listener -> Fixer: alarm 43 of 126 is silent and can be removed
+2026-12-23T04:14:48+05:30  Listener: trying alarm 44 of 126: ts-ignore at packages/excalidraw/components/Trans.test.tsx:12
+2026-12-23T04:15:13+05:30  Listener -> Triage: alarm 44 of 126 is ringing
+2026-12-23T04:15:13+05:30  Listener: trying alarm 45 of 126: eslint-disable at packages/excalidraw/components/dropdownMenu/DropdownMenuItemLink.tsx:36
+2026-12-23T04:15:19+05:30  Listener -> Fixer: alarm 45 of 126 is silent and can be removed
+2026-12-23T04:15:19+05:30  Triage: reading alarm 36 of 126
+2026-12-23T04:15:37+05:30  Triage: alarm 36 of 126 stays snoozed: The suppression is deliberate and its comment explains why: selectedFontFamily and sceneRegisteredFonts are refresh triggers that the callback never reads, so that the scene groups update after a selection or font registration but not on hover. Adding `fonts` would not fix a demonstrated bug, because getSceneFamilies appears to depend on the scene rather than on which Fonts instance is used, and the rule would probably then flag those two triggers as unnecessary, so the suppression would still be needed.
+2026-12-23T04:15:37+05:30  Triage: reading alarm 37 of 126
+2026-12-23T04:15:45+05:30  Triage: alarm 37 of 126 stays snoozed: The suppression is deliberate and documented: the effect restores the saved library scroll position only on first render. Adding scrollPosition to the dependencies would call scrollTo each time the stored position updates while the user scrolls, which could fight their scrolling, and there is no underlying bug to fix.
+2026-12-23T04:15:45+05:30  Triage: reading alarm 38 of 126
+2026-12-23T04:15:56+05:30  Triage: alarm 38 of 126 stays snoozed: Passing `trails` itself as the dependency list looks deliberate: the effect compares each trail by identity, so a caller passing a new array with the same trails on each render doesn't stop and restart them. Using `[trails]` to satisfy the rule would lose that protection, and the code shown has no clear bug to fix; I did not look at the callers.
+2026-12-23T04:15:56+05:30  Triage: reading alarm 39 of 126
+2026-12-23T04:16:08+05:30  Triage: alarm 39 of 126 stays snoozed: The empty dependency array is deliberate: the effect creates the CodeMirror editor once on mount, and separate effects already sync later theme and value changes, so adding the dependencies would destroy and rebuild the editor on each keystroke, losing cursor and undo history. Only placeholder is not synced after mount, and its sole caller passes a fixed translated string, so there is no real problem worth fixing now.
+2026-12-23T04:16:08+05:30  Triage: reading alarm 40 of 126
+2026-12-23T04:16:19+05:30  Triage: alarm 40 of 126 stays snoozed: The suppression is deliberate and explained in the code: validateMermaid is recreated on every render but is documented as closing only over stable setters, so leaving it out should not cause a stale-closure bug. Adding it as a dependency would re-run the effect on every render, and memoizing it along with setAssistantError from useChatAgent would only satisfy the linter, with no behavior change that a test could show failing today.
+2026-12-23T04:16:19+05:30  Triage: reading alarm 41 of 126
+2026-12-23T04:16:34+05:30  Triage: alarm 41 of 126 stays snoozed: The effect is deliberately mount-only (marked "INITIAL LOAD"), and loadChats already returns early once chats are loaded or loading, so the missing dependency causes no real bug: the app passes a constant persistence adapter. Adding loadChats would only re-run the effect each time the loading state changes, with no behaviour improvement that a failing-then-passing test could show.
+2026-12-23T04:16:34+05:30  Triage: reading alarm 42 of 126
+2026-12-23T04:16:45+05:30  Triage: alarm 42 of 126 stays snoozed: The effect is deliberately keyed to the message count, last message id and generating state so that it auto-saves only when a generation completes. Adding saveCurrentChat, which is recreated whenever chatHistory or the persistence adapter changes, would trigger extra saves on unrelated updates, and the code shown reveals no actual stale-closure bug to fix.
+2026-12-23T04:16:45+05:30  Triage: reading alarm 44 of 126
+2026-12-23T04:16:54+05:30  Triage: alarm 44 of 126 stays snoozed: The suppression is deliberate: the test adds a made-up `transTest` section to the imported English locale data so it can exercise `Trans` with fixture strings, and that key correctly does not exist in the real `en.json` type. There is no bug behind it, and replacing the comment with a cast would only hide the same intentional mismatch another way.
+2026-12-23T04:16:54+05:30  Fixer: fixing alarm 20 of 126, attempt 1 of 2
+2026-12-23T04:17:11+05:30  Fixer -> Doorman: fixing alarm 20 of 126, attempt 1 of 2: please check the diff
+2026-12-23T04:17:11+05:30  Doorman: checking the fix for 20
+2026-12-23T04:17:12+05:30  Doorman: rejected the fix for 20: changes how the code behaves without adding a test
+2026-12-23T04:17:12+05:30  Listener: trying alarm 46 of 126: ts-ignore at packages/excalidraw/components/dropdownMenu/dropdownMenuUtils.ts:8
+2026-12-23T04:17:36+05:30  Listener -> Triage: alarm 46 of 126 is ringing
+2026-12-23T04:17:36+05:30  Listener: trying alarm 47 of 126: ts-ignore at packages/excalidraw/components/dropdownMenu/dropdownMenuUtils.ts:10
+2026-12-23T04:17:42+05:30  Listener -> Triage: alarm 47 of 126 is ringing
+2026-12-23T04:17:42+05:30  Listener: trying alarm 48 of 126: ts-ignore at packages/excalidraw/components/dropdownMenu/dropdownMenuUtils.ts:16
+2026-12-23T04:17:48+05:30  Listener -> Fixer: alarm 48 of 126 is silent and can be removed
+2026-12-23T04:17:48+05:30  Listener: trying alarm 49 of 126: eslint-disable at packages/excalidraw/data/library.ts:468
+2026-12-23T04:17:58+05:30  Listener -> Triage: alarm 49 of 126 is ringing
+2026-12-23T04:17:58+05:30  Listener: trying alarm 50 of 126: eslint-disable at packages/excalidraw/data/resave.ts:7
+2026-12-23T04:18:07+05:30  Listener -> Triage: alarm 50 of 126 is ringing
+2026-12-23T04:18:07+05:30  Listener: trying alarm 51 of 126: ts-ignore at packages/excalidraw/data/restore.ts:502
+2026-12-23T04:18:32+05:30  Listener -> Triage: alarm 51 of 126 is ringing
+2026-12-23T04:18:32+05:30  Listener: trying alarm 52 of 126: ts-ignore at packages/excalidraw/data/restore.ts:663
+2026-12-23T04:18:38+05:30  Listener -> Triage: alarm 52 of 126 is ringing
+2026-12-23T04:18:38+05:30  Listener: trying alarm 53 of 126: eslint-disable at packages/excalidraw/data/restore.ts:664
+2026-12-23T04:18:45+05:30  Listener -> Triage: alarm 53 of 126 is ringing
+2026-12-23T04:18:45+05:30  Listener: trying alarm 54 of 126: eslint-disable at packages/excalidraw/editor-jotai.ts:1
+2026-12-23T04:18:51+05:30  Listener -> Triage: alarm 54 of 126 is ringing
+2026-12-23T04:18:51+05:30  Listener: trying alarm 55 of 126: ts-ignore at packages/excalidraw/index.tsx:187
+2026-12-23T04:19:16+05:30  Listener -> Triage: alarm 55 of 126 is ringing
+2026-12-23T04:19:16+05:30  Triage: reading alarm 46 of 126
+2026-12-23T04:19:30+05:30  Triage -> Fixer: alarm 46 of 126 should be fixed: The error is only a typing gap: React's JSXElementConstructor type does not declare the optional static displayName that these menu components set. A narrow cast of child.type to a type with an optional displayName, such as React.ComponentType, removes the need for the suppression at both property reads without changing runtime behaviour.
+2026-12-23T04:19:30+05:30  Triage: reading alarm 47 of 126
+2026-12-23T04:19:42+05:30  Triage -> Fixer: alarm 47 of 126 should be fixed: The suppression only hides that `JSXElementConstructor<any>` does not declare the optional `displayName` property, so narrowing `child.type` to `React.ComponentType<any>` before comparing it types the access properly. This is a small change to types only, confined to this file, and the menu component lookup behaves the same at run time.
+2026-12-23T04:19:42+05:30  Triage: reading alarm 49 of 126
+2026-12-23T04:19:52+05:30  Triage: alarm 49 of 126 stays snoozed: The arrow function passed to `map` runs synchronously within the same loop iteration, before `colOffsetX` or `rowOffsetY` is changed again, so every element gets the correct offsets. The warning is a false positive with no real bug behind it, and restructuring the code would only satisfy the linter.
+2026-12-23T04:19:52+05:30  Triage: reading alarm 50 of 126
+2026-12-23T04:20:07+05:30  Triage: alarm 50 of 126 stays snoozed: The rule is meant to stop imports from barrel index files, but exportCanvas and prepareElementsForExport are defined in data/index.ts itself, so there is no more specific module to import from, and data/index.ts does not import resave.ts back. Switching to "./index" would only sidestep the rule, and a real fix would mean moving the export code into a new module and updating its importers for no behavioural gain.
+2026-12-23T04:20:07+05:30  Triage: reading alarm 51 of 126
+2026-12-23T04:20:19+05:30  Triage: alarm 51 of 126 stays snoozed: The suppression is deliberate and only affects types: the comment explains that `Pick<T, keyof K>` is there to reject excess properties at the call sites, and there is no sign of a run-time bug behind it. Rewriting the constraint, for example as `keyof K & keyof T`, could change how `K` is inferred and weaken or break those call-site checks, and I have not tested a safe alternative.
+2026-12-23T04:20:19+05:30  Triage: reading alarm 52 of 126
+2026-12-23T04:20:28+05:30  Triage: alarm 52 of 126 stays snoozed: The suppression is deliberate: "draw" is a legacy element type that is no longer in the element type union, but old saved files can still contain it and this case converts them to "line". The code already behaves correctly at run time, so removing the comment would only mean adding a cast or widening the types, with no real problem solved.
+2026-12-23T04:20:28+05:30  Triage: reading alarm 53 of 126
+2026-12-23T04:20:44+05:30  Triage: alarm 53 of 126 stays snoozed: The fallthrough is deliberate: the legacy "draw" type is meant to share the "line" restore path, and the "line" case is empty, so no statements run by accident. The rule only fires because the comment lines separate the two case labels, so there is no real bug to fix, and reordering the labels would only be cosmetic.
+2026-12-23T04:20:44+05:30  Triage: reading alarm 54 of 126
+2026-12-23T04:20:53+05:30  Triage: alarm 54 of 126 stays snoozed: This file is the app-specific "editor-jotai" wrapper that the lint rule tells everyone else to import from, so it has to import from "jotai" directly. The suppression is deliberate and there is no underlying problem to fix.
+2026-12-23T04:20:53+05:30  Triage: reading alarm 55 of 126
+2026-12-23T04:21:08+05:30  Triage -> Fixer: alarm 55 of 126 should be fixed: The package simply ships no type declarations, so adding a one-line `declare module "canvas-roundrect-polyfill";` to the existing global.d.ts, which already declares other untyped modules this way, lets the suppression be removed. The change affects types only and does not alter what the code does at run time.
+2026-12-23T04:21:08+05:30  Fixer: fixing alarm 20 of 126, attempt 2 of 2
+2026-12-23T04:21:24+05:30  Fixer -> Doorman: fixing alarm 20 of 126, attempt 2 of 2: please check the diff
+2026-12-23T04:21:24+05:30  Doorman: checking the fix for 20
+2026-12-23T04:21:25+05:30  Doorman: rejected the fix for 20: changes how the code behaves without adding a test
+2026-12-23T04:21:25+05:30  Listener: trying alarm 56 of 126: ts-ignore at packages/excalidraw/index.tsx:199
+2026-12-23T04:21:32+05:30  Listener -> Triage: alarm 56 of 126 is ringing
+2026-12-23T04:21:32+05:30  Listener: trying alarm 57 of 126: eslint-disable at packages/excalidraw/polyfill.ts:4
+2026-12-23T04:21:38+05:30  Listener -> Triage: alarm 57 of 126 is ringing
+2026-12-23T04:21:38+05:30  Listener: trying alarm 58 of 126: ts-ignore at packages/excalidraw/reactUtils.ts:30
+2026-12-23T04:22:03+05:30  Listener -> Triage: alarm 58 of 126 is ringing
+2026-12-23T04:22:03+05:30  Listener: trying alarm 59 of 126: ts-ignore at packages/excalidraw/renderer/staticSvgScene.ts:852
+2026-12-23T04:22:27+05:30  Listener -> Triage: alarm 59 of 126 is ringing
+2026-12-23T04:22:27+05:30  Listener: trying alarm 60 of 126: ts-expect-error at packages/excalidraw/subset/harfbuzz/harfbuzz-loader.ts:29
+2026-12-23T04:22:52+05:30  Listener -> Triage: alarm 60 of 126 is ringing
+2026-12-23T04:22:52+05:30  Listener: trying alarm 61 of 126: eslint-disable at packages/excalidraw/subset/harfbuzz/harfbuzz-wasm.ts:2
+2026-12-23T04:22:59+05:30  Listener -> Triage: alarm 61 of 126 is ringing
+2026-12-23T04:22:59+05:30  Listener: trying alarm 62 of 126: eslint-disable at packages/excalidraw/subset/subset-main.ts:61
+2026-12-23T04:23:05+05:30  Listener -> Fixer: alarm 62 of 126 is silent and can be removed
+2026-12-23T04:23:05+05:30  Listener: trying alarm 63 of 126: eslint-disable at packages/excalidraw/subset/woff2/woff2-bindings.ts:1
+2026-12-23T04:23:12+05:30  Listener -> Triage: alarm 63 of 126 is ringing
+2026-12-23T04:23:12+05:30  Listener: trying alarm 64 of 126: eslint-disable at packages/excalidraw/subset/woff2/woff2-wasm.ts:2
+2026-12-23T04:23:18+05:30  Listener -> Triage: alarm 64 of 126 is ringing
+2026-12-23T04:23:18+05:30  Listener: trying alarm 65 of 126: ts-ignore at packages/excalidraw/tests/App.test.tsx:28
+2026-12-23T04:23:25+05:30  Listener -> Triage: alarm 65 of 126 is ringing
+2026-12-23T04:23:25+05:30  Triage: reading alarm 56 of 126
+2026-12-23T04:23:38+05:30  Triage -> Fixer: alarm 56 of 126 should be fixed: `scale` is a non-standard WebKit property missing from the DOM `TouchEvent` type, so the runtime check is correct and only the type is incomplete. Typing the handler parameter as `TouchEvent & { scale?: number }` removes the need for the suppression with no change to what the code does at run time.
+2026-12-23T04:23:38+05:30  Triage: reading alarm 57 of 126
+2026-12-23T04:23:46+05:30  Triage: alarm 57 of 126 stays snoozed: The suppression is deliberate: this file is a polyfill whose whole purpose is to add missing methods to built-in prototypes, which is exactly what no-extend-native forbids. The other reports are only style and formatting, so there is no real bug to fix.
+2026-12-23T04:23:46+05:30  Triage: reading alarm 58 of 126
+2026-12-23T04:24:07+05:30  Triage: answer 1 for alarm 58 of 126 was not usable
+2026-12-23T04:24:36+05:30  Triage -> Fixer: alarm 58 of 126 should be fixed: The error comes only from casting the callback to TFunction, which TypeScript cannot match to the (...args: Parameters<TFunction>) => void that throttleRAF expects. Dropping that cast, typing the callback as (...args: any[]) and passing args[0] with func as TFunction (as withBatchedUpdates already does) should remove the need for the suppression without changing what the code does at run time.
+2026-12-23T04:24:36+05:30  Triage: reading alarm 59 of 126
+2026-12-23T04:24:49+05:30  Triage: alarm 59 of 126 stays snoozed: TypeScript narrows the element to 'never' here because every element type is already handled above, so this is a deliberate runtime guard against unknown types in malformed data, not a bug. A cast would only swap one suppression for another with no change in behaviour.
+2026-12-23T04:24:49+05:30  Triage: reading alarm 60 of 126
+2026-12-23T04:25:04+05:30  Triage -> Fixer: alarm 60 of 126 should be fixed: The comment is wrong: `.buffer` is a standard property of `WebAssembly.Memory`, and the error only appears because `exports.memory` has the broad `ExportValue` union type. Narrowing it with `(harfbuzzJsWasm.memory as WebAssembly.Memory).buffer` is a one-line, type-only change that removes the suppression without affecting run-time behaviour.
+2026-12-23T04:25:04+05:30  Triage: reading alarm 61 of 126
+2026-12-23T04:25:13+05:30  Triage: alarm 61 of 126 stays snoozed: The file is marked as generated code that must not be edited, produced by scripts/buildWasm.js, so the blanket eslint-disable is deliberate and hand edits would be lost on the next regeneration. The reported items shown are only formatting and style complaints in the embedded base64 decoder, not a real bug.
+2026-12-23T04:25:13+05:30  Triage: reading alarm 63 of 126
+2026-12-23T04:25:21+05:30  Triage: alarm 63 of 126 stays snoozed: The file is a vendored, only slightly modified copy of the emscripten-generated woff2 bindings from fonteditor-core, so the blanket eslint-disable (alongside @ts-nocheck) is deliberate. The reports shown are mostly style complaints about generated code, and rewriting over 100 of them by hand would be large, risky, and make the file harder to compare with upstream.
+2026-12-23T04:25:21+05:30  Triage: reading alarm 64 of 126
+2026-12-23T04:25:29+05:30  Triage: alarm 64 of 126 stays snoozed: The file is marked as generated code that must not be edited, produced by scripts/buildWasm.js, so the blanket eslint-disable is deliberate and hand edits would be overwritten on the next build. The visible reports are only formatting and style complaints (prettier, eqeqeq, no-mixed-operators) in a base64 decoder and point to no real bug.
+2026-12-23T04:25:29+05:30  Triage: reading alarm 65 of 126
+2026-12-23T04:25:39+05:30  Triage: alarm 65 of 126 stays snoozed: The suppression is deliberate: the test replaces the overloaded getContext with a partial mock whose measureText returns only a zero width, to simulate Brave's blocked API. No real defect is hidden, and satisfying the overloaded type would only swap the comment for an equivalent type cast.
+2026-12-23T04:25:39+05:30  Fixer: fixing alarm 23 of 126, attempt 1 of 2
+2026-12-23T04:25:58+05:30  Fixer -> Doorman: fixing alarm 23 of 126, attempt 1 of 2: please check the diff
+2026-12-23T04:25:58+05:30  Doorman: checking the fix for 23
+2026-12-23T04:25:59+05:30  Doorman: rejected the fix for 23: changes how the code behaves without adding a test
+2026-12-23T04:25:59+05:30  Listener: trying alarm 66 of 126: ts-ignore at packages/excalidraw/tests/data/reconcile.test.ts:61
+2026-12-23T04:26:05+05:30  Listener -> Fixer: alarm 66 of 126 is silent and can be removed
+2026-12-23T04:26:05+05:30  Listener: trying alarm 67 of 126: ts-ignore at packages/excalidraw/tests/data/restore.test.ts:1579
+2026-12-23T04:26:12+05:30  Listener -> Triage: alarm 67 of 126 is ringing
+2026-12-23T04:26:12+05:30  Listener: trying alarm 68 of 126: ts-ignore at packages/excalidraw/tests/drawShape.test.tsx:734
+2026-12-23T04:26:19+05:30  Listener -> Triage: alarm 68 of 126 is ringing
+2026-12-23T04:26:19+05:30  Listener: trying alarm 69 of 126: skipped-test at packages/excalidraw/tests/element/binding.test.tsx:575
+2026-12-23T04:26:57+05:30  Listener -> Triage: alarm 69 of 126 is ringing
+2026-12-23T04:26:57+05:30  Listener: trying alarm 70 of 126: ts-ignore at packages/excalidraw/tests/element/cropElement.test.tsx:520
+2026-12-23T04:27:04+05:30  Listener -> Fixer: alarm 70 of 126 is silent and can be removed
+2026-12-23T04:27:04+05:30  Listener: trying alarm 71 of 126: ts-ignore at packages/excalidraw/tests/element/cropElement.test.tsx:536
+2026-12-23T04:27:11+05:30  Listener -> Fixer: alarm 71 of 126 is silent and can be removed
+2026-12-23T04:27:11+05:30  Listener: trying alarm 72 of 126: ts-ignore at packages/excalidraw/tests/element/duplicate.test.tsx:96
+2026-12-23T04:27:17+05:30  Listener -> Triage: alarm 72 of 126 is ringing
+2026-12-23T04:27:17+05:30  Listener: trying alarm 73 of 126: ts-ignore at packages/excalidraw/tests/element/duplicate.test.tsx:108
+2026-12-23T04:27:24+05:30  Listener -> Triage: alarm 73 of 126 is ringing
+2026-12-23T04:27:24+05:30  Listener: trying alarm 74 of 126: ts-expect-error at packages/excalidraw/tests/element/ellipseArc.test.ts:234
+2026-12-23T04:27:31+05:30  Listener -> Triage: alarm 74 of 126 is ringing
+2026-12-23T04:27:31+05:30  Listener: trying alarm 75 of 126: eslint-disable at packages/excalidraw/tests/element/fractionalIndex.test.ts:1
+2026-12-23T04:27:52+05:30  Listener -> Triage: alarm 75 of 126 is ringing
+2026-12-23T04:27:52+05:30  Triage: reading alarm 67 of 126
+2026-12-23T04:28:11+05:30  Triage -> Fixer: alarm 67 of 126 should be fixed: The suppression only hides a test setup shortcut: assigning to the read-only boundElements, with a binding whose type is inferred as string instead of "text". Building the container with those bindings through newElementWith (already imported in this file) and marking the non-existent binding `as const` is a small, type-safe change confined to this test, with no effect on production code.
+2026-12-23T04:28:11+05:30  Triage: reading alarm 68 of 126
+2026-12-23T04:28:25+05:30  Triage: alarm 68 of 126 stays snoozed: The suppression is deliberate and explained: the test calls App's private double-click handler directly because the touch double-tap detector ends up there. Bracket access would only swap it for a dot-notation lint suppression (as renderOverrides.test.tsx already does), and making the method public just for a test would weaken the class without fixing a real defect.
+2026-12-23T04:28:25+05:30  Triage: reading alarm 69 of 126
+2026-12-23T04:28:38+05:30  Triage: answer 1 for alarm 69 of 126 was not usable
+2026-12-23T04:28:51+05:30  Triage: answer 2 for alarm 69 of 126 was not usable
+2026-12-23T04:28:51+05:30  Triage: alarm 69 of 126 stays snoozed: triage gave no usable answer twice
+2026-12-23T04:28:51+05:30  Triage: reading alarm 72 of 126
+2026-12-23T04:29:04+05:30  Triage -> Fixer: alarm 72 of 126 should be fixed: The test only needs to swap the element's prototype, and `Object.setPrototypeOf(element, { hello: "world" })` does the same thing as assigning the untyped legacy `__proto__` accessor, but type-checks without a suppression. It is a one-line change in the test file that keeps the test's behaviour and touches no production code.
+2026-12-23T04:29:04+05:30  Triage: reading alarm 73 of 126
+2026-12-23T04:29:14+05:30  Triage -> Fixer: alarm 73 of 126 should be fixed: The suppression only hides use of the untyped legacy `__proto__` accessor in a test assertion. Replacing it with `Object.getPrototypeOf(copy)` checks the same prototype, type-checks without the ignore, and leaves the app's runtime behaviour unchanged.
+2026-12-23T04:29:14+05:30  Triage: reading alarm 74 of 126
+2026-12-23T04:29:24+05:30  Triage: alarm 74 of 126 stays snoozed: The suppression is a deliberate type-level assertion: the test's comment says an ellipse accepts an arc but other shapes don't, and the directive verifies that a rectangle skeleton with an arc is rejected by the types. The reported error is the behavior being tested, so there is no underlying problem to fix.
+2026-12-23T04:29:24+05:30  Triage: reading alarm 75 of 126
+2026-12-23T04:29:37+05:30  Triage -> Fixer: alarm 75 of 126 should be fixed: The file has only one lone block, at line 421, and it declares nothing: it just wraps two testMovedIndicesSync calls. Removing its braces and the file-wide disable comment resolves the warning, and the same tests are still registered in the same order.
+2026-12-23T04:29:37+05:30  Fixer: removing 10 silent alarms (24, 25, 26, 27, 29, 43, 45, 48, 62, 66)
+2026-12-23T04:30:01+05:30  Fixer -> Doorman: removing 10 silent alarms (24, 25, 26, 27, 29, 43, 45, 48, 62, 66): please check the diff
+2026-12-23T04:30:01+05:30  Doorman: checking the removal for 24, 25, 26, 27, 29, 43, 45, 48, 62, 66
+2026-12-23T04:30:17+05:30  Doorman: rejected the removal for 24, 25, 26, 27, 29, 43, 45, 48, 62, 66: lint fails: packages/element/tests/sizeHelpers.test.ts:9 Replace `⏎··"@excalidraw/common",⏎·` with `"@excalidraw/common",` (prettier/prettier) | packages/element/tests/sizeHelpers.test.ts:12 Delete `··` (prettier/prettier) | packages/element/tests/sizeHelpers.test.ts:13 Delete `··` (prettier/prettier) | packages/element/tests/sizeHelpers.test.ts:14 Replace `··},⏎` with `}` (prettier/prettier)
+2026-12-23T04:30:17+05:30  Night shift: the batch is split into single removals
+2026-12-23T04:30:17+05:30  Listener: trying alarm 76 of 126: skipped-test at packages/excalidraw/tests/element/frame.test.tsx:518
+2026-12-23T04:30:57+05:30  Listener -> Fixer: alarm 76 of 126 is silent and can be removed
+2026-12-23T04:30:57+05:30  Listener: trying alarm 77 of 126: skipped-test at packages/excalidraw/tests/element/frame.test.tsx:562
+2026-12-23T04:31:17+05:30  Listener -> Triage: alarm 77 of 126 is ringing
+2026-12-23T04:31:17+05:30  Listener: trying alarm 78 of 126: skipped-test at packages/excalidraw/tests/element/frame.test.tsx:607
+2026-12-23T04:31:38+05:30  Listener -> Fixer: alarm 78 of 126 is silent and can be removed
+2026-12-23T04:31:38+05:30  Listener: trying alarm 79 of 126: skipped-test at packages/excalidraw/tests/element/frame.test.tsx:618
+2026-12-23T04:31:58+05:30  Listener -> Fixer: alarm 79 of 126 is silent and can be removed
+2026-12-23T04:31:58+05:30  Listener: trying alarm 80 of 126: skipped-test at packages/excalidraw/tests/element/frame.test.tsx:629
+2026-12-23T04:32:18+05:30  Listener -> Triage: alarm 80 of 126 is ringing
+2026-12-23T04:32:18+05:30  Listener: trying alarm 81 of 126: skipped-test at packages/excalidraw/tests/element/frame.test.tsx:686
+2026-12-23T04:32:38+05:30  Listener -> Fixer: alarm 81 of 126 is silent and can be removed
+2026-12-23T04:32:38+05:30  Listener: trying alarm 82 of 126: skipped-test at packages/excalidraw/tests/element/frame.test.tsx:736
+2026-12-23T04:32:58+05:30  Listener -> Fixer: alarm 82 of 126 is silent and can be removed
+2026-12-23T04:32:58+05:30  Listener: trying alarm 83 of 126: skipped-test at packages/excalidraw/tests/element/frame.test.tsx:756
+2026-12-23T04:33:19+05:30  Listener -> Fixer: alarm 83 of 126 is silent and can be removed
+2026-12-23T04:33:19+05:30  Listener: trying alarm 84 of 126: skipped-test at packages/excalidraw/tests/element/frame.test.tsx:768
+2026-12-23T04:33:39+05:30  Listener -> Triage: alarm 84 of 126 is ringing
+2026-12-23T04:33:39+05:30  Listener: trying alarm 85 of 126: skipped-test at packages/excalidraw/tests/element/frame.test.tsx:779
+2026-12-23T04:33:59+05:30  Listener -> Triage: alarm 85 of 126 is ringing
+2026-12-23T04:33:59+05:30  Triage: reading alarm 77 of 126
+2026-12-23T04:34:11+05:30  Triage: alarm 77 of 126 stays snoozed: The skipped tests expect an outdated order in which each newly added element goes beneath the existing frame children. The current code deliberately inserts new children just below the frame or above its highest child, as documented on addElementsToFrame and asserted by active tests in the same file, so making these pass unchanged would break intended behaviour.
+2026-12-23T04:34:11+05:30  Triage: reading alarm 80 of 126
+2026-12-23T04:34:24+05:30  Triage: alarm 80 of 126 stays snoozed: The skipped test expects an outdated order: the documented behaviour of addElementsToFrame puts each newly added element just below the frame and above its existing children, so adding rect2 and then rect3 correctly gives rect2, rect3, frame. Making this test pass unchanged would mean altering that deliberate layering rule, which active tests for newly created frame children rely on.
+2026-12-23T04:34:24+05:30  Triage: reading alarm 84 of 126
+2026-12-23T04:34:36+05:30  Triage: alarm 84 of 126 stays snoozed: The frame membership assertions pass and only the final z-order differs, with rect4 ending up below the frame's children instead of just above the frame. Making the test pass unchanged would probably mean changing the shared logic that orders elements when they join or leave a frame during a resize; I did not trace that code, but such a change looks risky, and several sibling layer-order tests are skipped too, so this does not look like a small, isolated bug.
+2026-12-23T04:34:36+05:30  Triage: reading alarm 85 of 126
+2026-12-23T04:34:47+05:30  Triage: alarm 85 of 126 stays snoozed: The frame membership assertions pass and only the final layer order differs: the test expects rect4 to end up above the frame after leaving it, while the code leaves it below the frame's children. The neighbouring resize-order tests are skipped too, which suggests a known gap in frame z-ordering, and changing that shared reordering logic would be a risky behaviour change rather than a small, safe fix.
+2026-12-23T04:34:47+05:30  Fixer: removing 1 silent alarm (24)
+2026-12-23T04:35:02+05:30  Fixer -> Doorman: removing 1 silent alarm (24): please check the diff
+2026-12-23T04:35:02+05:30  Doorman: checking the removal for 24
+2026-12-23T04:39:37+05:30  Doorman: committing 24
+2026-12-23T04:39:38+05:30  Doorman -> Night shift: accepted removed 24 as a61b1e3bd
+2026-12-23T04:39:38+05:30  Night shift: pushing a61b1e3bd to aamithkishoretj/excalidraw
+2026-12-23T04:39:41+05:30  Listener: trying alarm 86 of 126: skipped-test at packages/excalidraw/tests/element/frame.test.tsx:790
+2026-12-23T04:40:20+05:30  Listener -> Triage: alarm 86 of 126 is ringing
+2026-12-23T04:40:20+05:30  Listener: trying alarm 87 of 126: skipped-test at packages/excalidraw/tests/element/frame.test.tsx:1292
+2026-12-23T04:40:40+05:30  Listener -> Triage: alarm 87 of 126 is ringing
+2026-12-23T04:40:40+05:30  Listener: trying alarm 88 of 126: skipped-test at packages/excalidraw/tests/element/frame.test.tsx:1306
+2026-12-23T04:41:00+05:30  Listener -> Triage: alarm 88 of 126 is ringing
+2026-12-23T04:41:00+05:30  Listener: trying alarm 90 of 126: skipped-test at packages/excalidraw/tests/element/resize.test.tsx:848
+2026-12-23T04:41:53+05:30  Listener -> Triage: alarm 90 of 126 is ringing
+2026-12-23T04:41:54+05:30  Listener: trying alarm 91 of 126: skipped-test at packages/excalidraw/tests/element/resize.test.tsx:864
+2026-12-23T04:42:20+05:30  Listener -> Fixer: alarm 91 of 126 is silent and can be removed
+2026-12-23T04:42:20+05:30  Listener: trying alarm 92 of 126: skipped-test at packages/excalidraw/tests/element/sortElements.test.ts:383
+2026-12-23T04:42:48+05:30  Listener -> Triage: alarm 92 of 126 is ringing
+2026-12-23T04:42:48+05:30  Listener: trying alarm 93 of 126: skipped-test at packages/excalidraw/tests/element/sortElements.test.ts:411
+2026-12-23T04:43:02+05:30  Listener -> Triage: alarm 93 of 126 is ringing
+2026-12-23T04:43:02+05:30  Listener: trying alarm 94 of 126: ts-ignore at packages/excalidraw/tests/element/textElement.test.ts:238
+2026-12-23T04:43:27+05:30  Listener -> Triage: alarm 94 of 126 is ringing
+2026-12-23T04:43:27+05:30  Listener: trying alarm 95 of 126: ts-expect-error at packages/excalidraw/tests/element/typeChecks.test.ts:89
+2026-12-23T04:43:33+05:30  Listener -> Triage: alarm 95 of 126 is ringing
+2026-12-23T04:43:33+05:30  Listener: trying alarm 96 of 126: ts-expect-error at packages/excalidraw/tests/element/typeChecks.test.ts:93
+2026-12-23T04:43:39+05:30  Listener -> Triage: alarm 96 of 126 is ringing
+2026-12-23T04:43:39+05:30  Triage: reading alarm 86 of 126
+2026-12-23T04:43:54+05:30  Triage: alarm 86 of 126 stays snoozed: The frame membership assertions pass and only the layer order differs: rect4 appears to be moved below the frame when the first resize captures it, and it is not put back above the frame when the second resize releases it. Fixing that would mean changing how layers are ordered when elements enter and leave frames, which is a risky behaviour change, and the two sibling downward-resize tests are skipped as well, which suggests a known gap rather than a small bug.
+2026-12-23T04:43:54+05:30  Triage: reading alarm 87 of 126
+2026-12-23T04:44:06+05:30  Triage: alarm 87 of 126 stays snoozed: The error comes from the test helper getCloneByOrigId finding no duplicated element after the simulated drag, and this is one of many skipped frame drag, resize and ordering tests in the file, including one with a FIXME saying its behaviour works in the browser but fails in tests. I did not trace the root cause, and nothing I read points to a small, safe source fix that would make this test pass unchanged, so I am not sure enough to change it.
+2026-12-23T04:44:06+05:30  Triage: reading alarm 88 of 126
+2026-12-23T04:44:20+05:30  Triage: alarm 88 of 126 stays snoozed: The test expects the original element to leave the frame and its copy to stay. The active test "alt-duplicating within group away outside frame" in duplicate.test.tsx expects the opposite (the dragged copy ends up with frameId null), which matches the reported failure, so the skipped test looks outdated and passing it unchanged would mean reversing intended alt-drag behaviour.
+2026-12-23T04:44:20+05:30  Triage: reading alarm 90 of 126
+2026-12-23T04:44:31+05:30  Triage: alarm 90 of 126 stays snoozed: The skip is deliberate: its TODO says to enable the test only after single text element flipping is added, and text elements are resized through a separate resizeSingleTextElement function where a search found no flip handling. Making the test pass would mean adding a new feature to the core resize code, which is not a small, safe fix.
+2026-12-23T04:44:31+05:30  Triage: reading alarm 92 of 126
+2026-12-23T04:44:45+05:30  Triage: alarm 92 of 126 stays snoozed: The skipped test fails because of its own setup: it calls h.app.scene.mutateElement without ever rendering the app, so h.app is undefined, and no fix in sortElements.ts can make it pass unchanged. The test is also marked TODO, and normalizeElementOrder already ignores bound ids that do not exist, so the failure does not point to a bug in the tested code.
+2026-12-23T04:44:45+05:30  Triage: reading alarm 93 of 126
+2026-12-23T04:44:56+05:30  Triage: alarm 93 of 126 stays snoozed: This is a manual performance benchmark whose comment ties its expected timing to one developer's PC, so the skip looks deliberate. The reported error comes from the test using `h.app.scene` while `h.app` is undefined, which points to missing test setup rather than a bug in `normalizeElementOrder`, so no source fix would make the test pass unchanged.
+2026-12-23T04:44:56+05:30  Triage: reading alarm 94 of 126
+2026-12-23T04:45:09+05:30  Triage: alarm 94 of 126 stays snoozed: The test deliberately calls getLineHeight() without its required fontFamily argument to check the runtime fallback to the default font's line height, so the type error is expected. No other call in packages omits the argument, and making the parameter optional just to satisfy this test would weaken a useful type check without fixing a real problem.
+2026-12-23T04:45:09+05:30  Triage: reading alarm 95 of 126
+2026-12-23T04:45:18+05:30  Triage: alarm 95 of 126 stays snoozed: The suppression is deliberate: this test asserts at the type level that a deleted element cannot be assigned to NonDeletedExcalidrawElement, so the reported type error is exactly the behaviour being checked. Removing it or changing the types to silence the error would defeat the test, and there is no underlying defect to fix.
+2026-12-23T04:45:18+05:30  Triage: reading alarm 96 of 126
+2026-12-23T04:45:27+05:30  Triage: alarm 96 of 126 stays snoozed: The suppression is a deliberate type-level assertion: the test checks that a generic ExcalidrawElement cannot be assigned to NonDeletedExcalidrawElement, and the directive would itself raise an error if that ever became allowed. The reported error is the behaviour the test expects, so there is no underlying problem to fix.
+2026-12-23T04:45:27+05:30  Fixer: removing 1 silent alarm (25)
+2026-12-23T04:45:42+05:30  Fixer -> Doorman: removing 1 silent alarm (25): please check the diff
+2026-12-23T04:45:42+05:30  Doorman: checking the removal for 25
+2026-12-23T04:50:14+05:30  Doorman: committing 25
+2026-12-23T04:50:15+05:30  Doorman -> Night shift: accepted removed 25 as 685c96b3a
+2026-12-23T04:50:15+05:30  Night shift: pushing 685c96b3a to aamithkishoretj/excalidraw
+2026-12-23T04:50:17+05:30  Listener: trying alarm 97 of 126: skipped-test at packages/excalidraw/tests/flip.test.tsx:437
+2026-12-23T04:50:52+05:30  Listener -> Fixer: alarm 97 of 126 is silent and can be removed
+2026-12-23T04:50:52+05:30  Listener: trying alarm 98 of 126: skipped-test at packages/excalidraw/tests/flip.test.tsx:448
+2026-12-23T04:51:11+05:30  Listener -> Fixer: alarm 98 of 126 is silent and can be removed
+2026-12-23T04:51:11+05:30  Listener: trying alarm 99 of 126: skipped-test at packages/excalidraw/tests/flip.test.tsx:463
+2026-12-23T04:51:28+05:30  Listener -> Fixer: alarm 99 of 126 is silent and can be removed
+2026-12-23T04:51:28+05:30  Listener: trying alarm 100 of 126: skipped-test at packages/excalidraw/tests/flip.test.tsx:472
+2026-12-23T04:51:46+05:30  Listener -> Fixer: alarm 100 of 126 is silent and can be removed
+2026-12-23T04:51:46+05:30  Listener: trying alarm 101 of 126: skipped-test at packages/excalidraw/tests/flip.test.tsx:510
+2026-12-23T04:52:04+05:30  Listener -> Fixer: alarm 101 of 126 is silent and can be removed
+2026-12-23T04:52:04+05:30  Listener: trying alarm 102 of 126: skipped-test at packages/excalidraw/tests/flip.test.tsx:521
+2026-12-23T04:52:21+05:30  Listener -> Fixer: alarm 102 of 126 is silent and can be removed
+2026-12-23T04:52:21+05:30  Listener: trying alarm 103 of 126: skipped-test at packages/excalidraw/tests/flip.test.tsx:530
+2026-12-23T04:52:39+05:30  Listener -> Fixer: alarm 103 of 126 is silent and can be removed
+2026-12-23T04:52:39+05:30  Listener: trying alarm 104 of 126: skipped-test at packages/excalidraw/tests/flip.test.tsx:545
+2026-12-23T04:52:57+05:30  Listener -> Fixer: alarm 104 of 126 is silent and can be removed
+2026-12-23T04:52:57+05:30  Listener: trying alarm 105 of 126: eslint-disable at packages/excalidraw/tests/helpers/api.ts:120
+2026-12-23T04:53:18+05:30  Listener -> Triage: alarm 105 of 126 is ringing
+2026-12-23T04:53:18+05:30  Listener: trying alarm 106 of 126: ts-ignore at packages/excalidraw/tests/helpers/api.ts:150
+2026-12-23T04:53:42+05:30  Listener -> Fixer: alarm 106 of 126 is silent and can be removed
+2026-12-23T04:53:42+05:30  Triage: reading alarm 105 of 126
+2026-12-23T04:54:03+05:30  Triage: alarm 105 of 126 stays snoozed: The code is valid TypeScript: the pinned Prettier 2.6.2 cannot parse the instantiation expression `typeof h.app.scene.mutateElement<T>`, so the suppression works around a tool limit and hides no bug. The real remedy is a repository-wide Prettier upgrade, while rewriting this test helper's signature would duplicate the scene method's types and expose unrelated formatting errors across the file, for no gain in behaviour.
+2026-12-23T04:54:03+05:30  Fixer: removing 1 silent alarm (26)
+2026-12-23T04:54:18+05:30  Fixer -> Doorman: removing 1 silent alarm (26): please check the diff
+2026-12-23T04:54:18+05:30  Doorman: checking the removal for 26
+2026-12-23T04:54:25+05:30  Doorman: rejected the removal for 26: lint fails: packages/element/tests/sizeHelpers.test.ts:9 Replace `⏎··"@excalidraw/common",⏎·` with `"@excalidraw/common",` (prettier/prettier) | packages/element/tests/sizeHelpers.test.ts:12 Delete `··` (prettier/prettier) | packages/element/tests/sizeHelpers.test.ts:13 Delete `··` (prettier/prettier) | packages/element/tests/sizeHelpers.test.ts:14 Replace `··},⏎` with `}` (prettier/prettier)
+2026-12-23T04:54:25+05:30  Listener: trying alarm 107 of 126: ts-ignore at packages/excalidraw/tests/helpers/api.ts:155
+2026-12-23T04:54:32+05:30  Listener -> Fixer: alarm 107 of 126 is silent and can be removed
+2026-12-23T04:54:32+05:30  Listener: trying alarm 108 of 126: ts-ignore at packages/excalidraw/tests/helpers/api.ts:177
+2026-12-23T04:54:38+05:30  Listener -> Triage: alarm 108 of 126 is ringing
+2026-12-23T04:54:38+05:30  Listener: trying alarm 109 of 126: skipped-test at packages/excalidraw/tests/history.test.tsx:3140
+2026-12-23T04:55:30+05:30  Listener -> Triage: alarm 109 of 126 is ringing
+2026-12-23T04:55:30+05:30  Listener: trying alarm 110 of 126: ts-ignore at packages/excalidraw/tests/library.test.tsx:45
+2026-12-23T04:55:37+05:30  Listener -> Triage: alarm 110 of 126 is ringing
+2026-12-23T04:55:37+05:30  Listener: trying alarm 111 of 126: eslint-disable at packages/excalidraw/tests/minimap.test.tsx:362
+2026-12-23T04:55:59+05:30  Listener -> Triage: alarm 111 of 126 is ringing
+2026-12-23T04:55:59+05:30  Listener: trying alarm 112 of 126: eslint-disable at packages/excalidraw/tests/renderOverrides.test.tsx:62
+2026-12-23T04:56:22+05:30  Listener -> Triage: alarm 112 of 126 is ringing
+2026-12-23T04:56:22+05:30  Listener: trying alarm 113 of 126: eslint-disable at packages/excalidraw/tests/scrollConstraints.test.tsx:1104
+2026-12-23T04:56:45+05:30  Listener -> Triage: alarm 113 of 126 is ringing
+2026-12-23T04:56:45+05:30  Listener: trying alarm 114 of 126: eslint-disable at packages/excalidraw/tests/scrollConstraints.test.tsx:1146
+2026-12-23T04:57:07+05:30  Listener -> Triage: alarm 114 of 126 is ringing
+2026-12-23T04:57:07+05:30  Listener: trying alarm 115 of 126: skipped-test at packages/excalidraw/tests/selection.test.tsx:1148
+2026-12-23T04:57:49+05:30  Listener -> Triage: alarm 115 of 126 is ringing
+2026-12-23T04:57:49+05:30  Listener: trying alarm 116 of 126: ts-ignore at packages/excalidraw/tests/test-utils.ts:327
+2026-12-23T04:58:01+05:30  Listener -> Triage: alarm 116 of 126 is ringing
+2026-12-23T04:58:01+05:30  Triage: reading alarm 26 of 126
+2026-12-23T04:58:12+05:30  Triage -> Fixer: alarm 26 of 126 should be fixed: The reported failures are only prettier formatting complaints with no type error, so the `@ts-ignore` appears to be stale. Deleting the comment and collapsing the `vi.mock` call to prettier's layout is a small, test-file-only change with no effect on run-time behaviour.
+2026-12-23T04:58:12+05:30  Triage: reading alarm 108 of 126
+2026-12-23T04:58:31+05:30  Triage: alarm 108 of 126 stays snoozed: The error comes from TypeScript being unable to prove that the default "rectangle" matches the generic T; at run time the default is correct for callers that omit type, since T then also defaults to "rectangle". Casting to T would only replace one suppression with another, and a truly type-safe version would mean reworking the signature of a widely used test helper for no change in behaviour.
+2026-12-23T04:58:31+05:30  Triage: reading alarm 109 of 126
+2026-12-23T04:58:54+05:30  Triage: alarm 109 of 126 stays snoozed: The skip looks deliberate: a TODO marks the test as one to tag "noncritical" after the vitest 4 migration. The only reported failure is an end-of-test appState snapshot mismatch, which points to a possibly outdated snapshot, and I did not find a product bug that a small, safe source change would fix.
+2026-12-23T04:58:54+05:30  Triage: reading alarm 110 of 126
+2026-12-23T05:00:03+05:30  Triage -> Fixer: alarm 110 of 126 should be fixed: The mock factory's importOriginal() returns unknown, so typing the call as importOriginal<typeof import("../data/filesystem")>() makes the spread valid and lets the ts-ignore be removed. This is a type-only change in the test file with no effect at run time.
+2026-12-23T05:00:03+05:30  Triage: reading alarm 111 of 126
+2026-12-23T05:00:13+05:30  Triage: alarm 111 of 126 stays snoozed: The suppression is deliberate: its comment says `snapBackDebounced` is private, and bracket access lets the test flush the debounce without TypeScript rejecting it, which dot notation would trigger. Removing it would mean widening the production class's API just for a style rule, with no real bug fixed.
+2026-12-23T05:00:13+05:30  Triage: reading alarm 112 of 126
+2026-12-23T05:00:25+05:30  Triage: alarm 112 of 126 stays snoozed: `elementRenderOverrides` is a private field on `App` (App.tsx line 700), so the test uses bracket access on purpose to read it, and dot notation would be a TypeScript error. The suppression explains this, and removing it would mean exposing private state or weakening the test's checks on snapshot identity, with no real defect being fixed.
+2026-12-23T05:00:25+05:30  Triage: reading alarm 113 of 126
+2026-12-23T05:00:34+05:30  Triage: alarm 113 of 126 stays snoozed: The bracket access is a deliberate, documented way for the test to reach the private snapBackDebounced member and simulate the debounce delay elapsing; switching to dot notation would cause a TypeScript private-access error. Avoiding it would mean widening the class's API or reworking the test's timing just to satisfy a style rule, with no real defect behind it.
+2026-12-23T05:00:34+05:30  Triage: reading alarm 114 of 126
+2026-12-23T05:00:43+05:30  Triage: alarm 114 of 126 stays snoozed: The bracket access is a deliberate, documented way for the test to reach the private snapBackDebounced member and simulate the debounce elapsing; dot notation would be a TypeScript private-access error. Removing the suppression would mean widening the production class's visibility or adding a test-only hook, which fixes no real problem.
+2026-12-23T05:00:43+05:30  Triage: reading alarm 115 of 126
+2026-12-23T05:00:56+05:30  Triage: alarm 115 of 126 stays snoozed: The skipped test makes two identical calls to getElementsWithinSelection and expects different results, because the editingGroupId argument is commented out until nested group handling is implemented, so it cannot pass unchanged. It is a deliberate placeholder for an unbuilt feature, not a small bug to fix.
+2026-12-23T05:00:56+05:30  Triage: reading alarm 116 of 126
+2026-12-23T05:01:09+05:30  Triage -> Fixer: alarm 116 of 126 should be fixed: The local object pickedAttrs is typed Record<string, any> although it also deliberately stores a value under the ORIG_ID symbol. Widening its type to Record<string | symbol, any> describes that correctly and lets the ts-ignore go, with no change to what the code does at run time.
+2026-12-23T05:01:09+05:30  Fixer: removing 1 silent alarm (27)
+2026-12-23T05:01:23+05:30  Fixer -> Doorman: removing 1 silent alarm (27): please check the diff
+2026-12-23T05:01:23+05:30  Doorman: checking the removal for 27
+2026-12-23T05:05:56+05:30  Doorman: committing 27
+2026-12-23T05:05:57+05:30  Doorman -> Night shift: accepted removed 27 as aac604467
+2026-12-23T05:05:57+05:30  Night shift: pushing aac604467 to aamithkishoretj/excalidraw
+2026-12-23T05:06:00+05:30  Listener: trying alarm 117 of 126: eslint-disable at packages/excalidraw/tests/viewMode.test.tsx:109
+2026-12-23T05:06:22+05:30  Listener -> Triage: alarm 117 of 126 is ringing
+2026-12-23T05:06:22+05:30  Listener: trying alarm 118 of 126: eslint-disable at packages/excalidraw/workers.ts:119
+2026-12-23T05:06:28+05:30  Listener -> Triage: alarm 118 of 126 is ringing
+2026-12-23T05:06:28+05:30  Listener: trying alarm 119 of 126: skipped-test at packages/excalidraw/wysiwyg/textWysiwyg.test.tsx:638
+2026-12-23T05:07:45+05:30  Listener -> Fixer: alarm 119 of 126 is silent and can be removed
+2026-12-23T05:07:45+05:30  Listener: trying alarm 120 of 126: ts-ignore at packages/excalidraw/wysiwyg/textWysiwyg.test.tsx:662
+2026-12-23T05:08:10+05:30  Listener -> Fixer: alarm 120 of 126 is silent and can be removed
+2026-12-23T05:08:10+05:30  Listener: trying alarm 121 of 126: ts-ignore at packages/excalidraw/wysiwyg/textWysiwyg.test.tsx:793
+2026-12-23T05:08:18+05:30  Listener -> Fixer: alarm 121 of 126 is silent and can be removed
+2026-12-23T05:08:18+05:30  Listener: trying alarm 122 of 126: eslint-disable at packages/sloppy/src/hachure.ts:5
+2026-12-23T05:08:24+05:30  Listener -> Triage: alarm 122 of 126 is ringing
+2026-12-23T05:08:24+05:30  Listener: trying alarm 123 of 126: eslint-disable at packages/sloppy/src/pathData/absolutize.ts:5
+2026-12-23T05:08:30+05:30  Listener -> Triage: alarm 123 of 126 is ringing
+2026-12-23T05:08:30+05:30  Listener: trying alarm 124 of 126: ts-expect-error at packages/utils/tests/export.test.ts:120
+2026-12-23T05:08:37+05:30  Listener -> Triage: alarm 124 of 126 is ringing
+2026-12-23T05:08:37+05:30  Listener: trying alarm 125 of 126: skipped-test at packages/utils/tests/utils.unmocked.test.ts:47
+2026-12-23T05:09:04+05:30  Listener -> Triage: alarm 125 of 126 is ringing
+2026-12-23T05:09:04+05:30  Triage: reading alarm 117 of 126
+2026-12-23T05:09:19+05:30  Triage -> Fixer: alarm 117 of 126 should be fixed: The bracket access is there only to get around `pointerType` being a private field of the `Pointer` test helper, so plain dot notation would fail type checking. The test can compare against the existing `mouse` instance instead (`if (pointer === mouse)`), which behaves the same and removes both the private access and the suppression.
+2026-12-23T05:09:19+05:30  Triage: reading alarm 118 of 126
+2026-12-23T05:09:28+05:30  Triage: alarm 118 of 126 stays snoozed: The suppression is deliberate: it covers an intentional console.debug diagnostic that reports when an idle worker is released from the pool after its timeout. There is no underlying bug, and removing or changing the message would only drop useful debug output without fixing a real problem.
+2026-12-23T05:09:28+05:30  Triage: reading alarm 122 of 126
+2026-12-23T05:09:38+05:30  Triage: alarm 122 of 126 stays snoozed: The suppression is deliberate and explained in the file: the loop callbacks run synchronously within each iteration, so they never see a stale 'y' or 'activeEdges' and there is no real bug behind the warning. The code is a port of hachure-fill, so restructuring the loop would only silence a false positive, add risk and drift from upstream, and no test could fail on today's code.
+2026-12-23T05:09:38+05:30  Triage: reading alarm 123 of 126
+2026-12-23T05:09:46+05:30  Triage: alarm 123 of 126 stays snoozed: The suppression is deliberate and explained in the file: the flagged callbacks run synchronously inside each loop iteration, so they never see a stale cx or cy and there is no real bug. Rewriting this code ported from path-data-parser would only satisfy the linter, with no change in behaviour.
+2026-12-23T05:09:46+05:30  Triage: reading alarm 124 of 126
+2026-12-23T05:09:56+05:30  Triage: alarm 124 of 126 stays snoozed: The suppression is deliberate: the test passes x/y together with maxWidthOrHeight, a combination the types forbid on purpose, to check that untyped JS callers get a warning and the values are ignored. Loosening the type would weaken the API's type safety, and there is no real defect behind the error.
+2026-12-23T05:09:56+05:30  Triage: reading alarm 125 of 126
+2026-12-23T05:10:13+05:30  Triage: alarm 125 of 126 stays snoozed: The skip is deliberate: tests run in jsdom with vitest-canvas-mock, whose canvas.toBlob does not produce a real PNG, so encodePngMetadata correctly rejects the blob with "Missing PNG end chunk". The product code is behaving as intended, and making this test pass unchanged would mean weakening that truncation check or adding a real canvas encoder to the test setup.
+2026-12-23T05:10:13+05:30  Fixer: removing 1 silent alarm (29)
+2026-12-23T05:10:31+05:30  Fixer -> Doorman: removing 1 silent alarm (29): please check the diff
+2026-12-23T05:10:31+05:30  Doorman: checking the removal for 29
+2026-12-23T05:14:48+05:30  Doorman: committing 29
+2026-12-23T05:14:49+05:30  Doorman -> Night shift: accepted removed 29 as 3f424bf0d
+2026-12-23T05:14:49+05:30  Night shift: pushing 3f424bf0d to aamithkishoretj/excalidraw
+2026-12-23T05:14:52+05:30  Fixer: removing 1 silent alarm (43)
+2026-12-23T05:15:08+05:30  Fixer -> Doorman: removing 1 silent alarm (43): please check the diff
+2026-12-23T05:15:08+05:30  Doorman: checking the removal for 43
+2026-12-23T05:19:35+05:30  Doorman: committing 43
+2026-12-23T05:19:36+05:30  Doorman -> Night shift: accepted removed 43 as 5af70348e
+2026-12-23T05:19:36+05:30  Night shift: pushing 5af70348e to aamithkishoretj/excalidraw
+2026-12-23T05:19:39+05:30  Fixer: removing 1 silent alarm (45)
+2026-12-23T05:19:55+05:30  Fixer -> Doorman: removing 1 silent alarm (45): please check the diff
+2026-12-23T05:19:55+05:30  Doorman: checking the removal for 45
+2026-12-23T05:24:23+05:30  Doorman: committing 45
+2026-12-23T05:24:24+05:30  Doorman -> Night shift: accepted removed 45 as 6c94477d6
+2026-12-23T05:24:24+05:30  Night shift: pushing 6c94477d6 to aamithkishoretj/excalidraw
+2026-12-23T05:24:26+05:30  Fixer: removing 1 silent alarm (48)
+2026-12-23T05:24:41+05:30  Fixer -> Doorman: removing 1 silent alarm (48): please check the diff
+2026-12-23T05:24:41+05:30  Doorman: checking the removal for 48
+2026-12-23T05:29:06+05:30  Doorman: committing 48
+2026-12-23T05:29:07+05:30  Doorman -> Night shift: accepted removed 48 as 01ed35254
+2026-12-23T05:29:07+05:30  Night shift: pushing 01ed35254 to aamithkishoretj/excalidraw
+2026-12-23T05:29:10+05:30  Fixer: removing 1 silent alarm (62)
+2026-12-23T05:29:24+05:30  Fixer -> Doorman: removing 1 silent alarm (62): please check the diff
+2026-12-23T05:29:24+05:30  Doorman: checking the removal for 62
+2026-12-23T05:33:56+05:30  Doorman: committing 62
+2026-12-23T05:33:57+05:30  Doorman -> Night shift: accepted removed 62 as 7dbfa68ce
+2026-12-23T05:33:57+05:30  Night shift: pushing 7dbfa68ce to aamithkishoretj/excalidraw
+2026-12-23T05:34:00+05:30  Fixer: removing 1 silent alarm (66)
+2026-12-23T05:34:15+05:30  Fixer -> Doorman: removing 1 silent alarm (66): please check the diff
+2026-12-23T05:34:15+05:30  Doorman: checking the removal for 66
+2026-12-23T05:38:24+05:30  Doorman: committing 66
+2026-12-23T05:38:25+05:30  Doorman -> Night shift: accepted removed 66 as 4ddea4a1b
+2026-12-23T05:38:25+05:30  Night shift: pushing 4ddea4a1b to aamithkishoretj/excalidraw
+2026-12-23T05:38:28+05:30  Fixer: removing 10 silent alarms (70, 71, 76, 78, 79, 81, 82, 83, 91, 97)
+2026-12-23T05:38:52+05:30  Fixer -> Doorman: removing 10 silent alarms (70, 71, 76, 78, 79, 81, 82, 83, 91, 97): please check the diff
+2026-12-23T05:38:52+05:30  Doorman: checking the removal for 70, 71, 76, 78, 79, 81, 82, 83, 91, 97
+2026-12-23T05:43:20+05:30  Doorman: committing 70, 71, 76, 78, 79, 81, 82, 83, 91, 97
+2026-12-23T05:43:21+05:30  Doorman -> Night shift: accepted removed 70, 71, 76, 78, 79, 81, 82, 83, 91, 97 as bf8bb4013
+2026-12-23T05:43:21+05:30  Night shift: pushing bf8bb4013 to aamithkishoretj/excalidraw
+2026-12-23T05:43:23+05:30  Fixer: removing 10 silent alarms (98, 99, 100, 101, 102, 103, 104, 106, 107, 119)
+2026-12-23T05:43:44+05:30  Fixer -> Doorman: removing 10 silent alarms (98, 99, 100, 101, 102, 103, 104, 106, 107, 119): please check the diff
+2026-12-23T05:43:44+05:30  Doorman: checking the removal for 98, 99, 100, 101, 102, 103, 104, 106, 107, 119
+2026-12-23T05:48:18+05:30  Doorman: committing 98, 99, 100, 101, 102, 103, 104, 106, 107, 119
+2026-12-23T05:48:19+05:30  Doorman -> Night shift: accepted removed 98, 99, 100, 101, 102, 103, 104, 106, 107, 119 as 3634aa6ba
+2026-12-23T05:48:19+05:30  Night shift: pushing 3634aa6ba to aamithkishoretj/excalidraw
+2026-12-23T05:48:22+05:30  Fixer: removing 2 silent alarms (120, 121)
+2026-12-23T05:48:38+05:30  Fixer -> Doorman: removing 2 silent alarms (120, 121): please check the diff
+2026-12-23T05:48:38+05:30  Doorman: checking the removal for 120, 121
+2026-12-23T05:53:06+05:30  Doorman: committing 120, 121
+2026-12-23T05:53:07+05:30  Doorman -> Night shift: accepted removed 120, 121 as d763ee934
+2026-12-23T05:53:07+05:30  Night shift: pushing d763ee934 to aamithkishoretj/excalidraw
+2026-12-23T05:53:10+05:30  Fixer: fixing alarm 23 of 126, attempt 2 of 2
+2026-12-23T05:53:34+05:30  Fixer -> Doorman: fixing alarm 23 of 126, attempt 2 of 2: please check the diff
+2026-12-23T05:53:34+05:30  Doorman: checking the fix for 23
+2026-12-23T05:58:09+05:30  Doorman: committing 23
+2026-12-23T05:58:10+05:30  Doorman -> Night shift: accepted fixed 23 as e46df2f27
+2026-12-23T05:58:10+05:30  Night shift: pushing e46df2f27 to aamithkishoretj/excalidraw
+2026-12-23T05:58:13+05:30  Fixer: fixing alarm 26 of 126, attempt 1 of 2
+2026-12-23T05:58:32+05:30  Fixer -> Doorman: fixing alarm 26 of 126, attempt 1 of 2: please check the diff
+2026-12-23T05:58:32+05:30  Doorman: checking the fix for 26
+2026-12-23T06:02:48+05:30  Doorman: committing 26
+2026-12-23T06:02:49+05:30  Doorman -> Night shift: accepted fixed 26 as 7aa9dc2aa
+2026-12-23T06:02:49+05:30  Night shift: pushing 7aa9dc2aa to aamithkishoretj/excalidraw
+2026-12-23T06:02:52+05:30  Fixer: fixing alarm 46 of 126, attempt 1 of 2
+2026-12-23T06:03:14+05:30  Fixer -> Doorman: fixing alarm 46 of 126, attempt 1 of 2: please check the diff
+2026-12-23T06:03:14+05:30  Doorman: checking the fix for 46
+2026-12-23T06:03:14+05:30  Doorman: rejected the fix for 46: changes how the code behaves without adding a test
+2026-12-23T06:03:14+05:30  Fixer: fixing alarm 46 of 126, attempt 2 of 2
+2026-12-23T06:03:36+05:30  Fixer -> Doorman: fixing alarm 46 of 126, attempt 2 of 2: please check the diff
+2026-12-23T06:03:36+05:30  Doorman: checking the fix for 46
+2026-12-23T06:03:37+05:30  Doorman: rejected the fix for 46: changes how the code behaves without adding a test
+2026-12-23T06:03:37+05:30  Fixer: fixing alarm 47 of 126, attempt 1 of 2
+2026-12-23T06:03:59+05:30  Fixer -> Doorman: fixing alarm 47 of 126, attempt 1 of 2: please check the diff
+2026-12-23T06:03:59+05:30  Doorman: checking the fix for 47
+2026-12-23T06:08:28+05:30  Doorman: committing 47
+2026-12-23T06:08:29+05:30  Doorman -> Night shift: accepted fixed 47 as c1e5f9ea8
+2026-12-23T06:08:29+05:30  Night shift: pushing c1e5f9ea8 to aamithkishoretj/excalidraw
+2026-12-23T06:08:31+05:30  Fixer: fixing alarm 55 of 126, attempt 1 of 2
+2026-12-23T06:08:59+05:30  Doorman: rejected the fix for 55: Tirion changed nothing
+2026-12-23T06:08:59+05:30  Fixer: fixing alarm 55 of 126, attempt 2 of 2
+2026-12-23T06:09:29+05:30  Doorman: rejected the fix for 55: Tirion changed nothing
+2026-12-23T06:09:29+05:30  Fixer: fixing alarm 56 of 126, attempt 1 of 2
+2026-12-23T06:09:47+05:30  Fixer -> Doorman: fixing alarm 56 of 126, attempt 1 of 2: please check the diff
+2026-12-23T06:09:47+05:30  Doorman: checking the fix for 56
+2026-12-23T06:14:31+05:30  Doorman: committing 56
+2026-12-23T06:14:32+05:30  Doorman -> Night shift: accepted fixed 56 as 7feece762
+2026-12-23T06:14:32+05:30  Night shift: pushing 7feece762 to aamithkishoretj/excalidraw
+2026-12-23T06:14:34+05:30  Fixer: fixing alarm 58 of 126, attempt 1 of 2
+2026-12-23T06:15:24+05:30  Fixer -> Doorman: fixing alarm 58 of 126, attempt 1 of 2: please check the diff
+2026-12-23T06:15:24+05:30  Doorman: checking the fix for 58
+2026-12-23T06:15:25+05:30  Doorman: rejected the fix for 58: changes how the code behaves without adding a test
+2026-12-23T06:15:25+05:30  Fixer: fixing alarm 58 of 126, attempt 2 of 2
+2026-12-23T06:16:17+05:30  Fixer -> Doorman: fixing alarm 58 of 126, attempt 2 of 2: please check the diff
+2026-12-23T06:16:17+05:30  Doorman: checking the fix for 58
+2026-12-23T06:16:18+05:30  Doorman: rejected the fix for 58: changes how the code behaves without adding a test
+2026-12-23T06:16:18+05:30  Fixer: fixing alarm 60 of 126, attempt 1 of 2
+2026-12-23T06:16:36+05:30  Fixer -> Doorman: fixing alarm 60 of 126, attempt 1 of 2: please check the diff
+2026-12-23T06:16:36+05:30  Doorman: checking the fix for 60
+2026-12-23T06:21:32+05:30  Doorman: committing 60
+2026-12-23T06:21:33+05:30  Doorman -> Night shift: accepted fixed 60 as 1236285da
+2026-12-23T06:21:33+05:30  Night shift: pushing 1236285da to aamithkishoretj/excalidraw
+2026-12-23T06:21:36+05:30  Fixer: fixing alarm 67 of 126, attempt 1 of 2
+2026-12-23T06:21:59+05:30  Fixer -> Doorman: fixing alarm 67 of 126, attempt 1 of 2: please check the diff
+2026-12-23T06:21:59+05:30  Doorman: checking the fix for 67
+2026-12-23T06:26:32+05:30  Doorman: committing 67
+2026-12-23T06:26:33+05:30  Doorman -> Night shift: accepted fixed 67 as 7394bfc43
+2026-12-23T06:26:33+05:30  Night shift: pushing 7394bfc43 to aamithkishoretj/excalidraw
+2026-12-23T06:26:35+05:30  Fixer: fixing alarm 72 of 126, attempt 1 of 2
+2026-12-23T06:26:55+05:30  Fixer -> Doorman: fixing alarm 72 of 126, attempt 1 of 2: please check the diff
+2026-12-23T06:26:55+05:30  Doorman: checking the fix for 72
+2026-12-23T06:31:21+05:30  Doorman: committing 72
+2026-12-23T06:31:22+05:30  Doorman -> Night shift: accepted fixed 72 as 8c461b108
+2026-12-23T06:31:22+05:30  Night shift: pushing 8c461b108 to aamithkishoretj/excalidraw
+2026-12-23T06:31:24+05:30  Fixer: fixing alarm 73 of 126, attempt 1 of 2
+2026-12-23T06:31:43+05:30  Fixer -> Doorman: fixing alarm 73 of 126, attempt 1 of 2: please check the diff
+2026-12-23T06:31:43+05:30  Doorman: checking the fix for 73
+2026-12-23T06:31:44+05:30  Doorman: rejected the fix for 73: removes or changes an assertion in packages/excalidraw/tests/element/duplicate.test.tsx: expect(copy.__proto__).toEqual({ hello: "world" });
+2026-12-23T06:31:44+05:30  Fixer: fixing alarm 73 of 126, attempt 2 of 2
+2026-12-23T06:32:12+05:30  Fixer -> Doorman: fixing alarm 73 of 126, attempt 2 of 2: please check the diff
+2026-12-23T06:32:12+05:30  Doorman: checking the fix for 73
+2026-12-23T06:36:37+05:30  Doorman: committing 73
+2026-12-23T06:36:37+05:30  Doorman -> Night shift: accepted fixed 73 as 421f3b44a
+2026-12-23T06:36:37+05:30  Night shift: pushing 421f3b44a to aamithkishoretj/excalidraw
+2026-12-23T06:36:41+05:30  Fixer: fixing alarm 75 of 126, attempt 1 of 2
+2026-12-23T06:37:02+05:30  Fixer -> Doorman: fixing alarm 75 of 126, attempt 1 of 2: please check the diff
+2026-12-23T06:37:02+05:30  Doorman: checking the fix for 75
+2026-12-23T06:41:29+05:30  Doorman: committing 75
+2026-12-23T06:41:30+05:30  Doorman -> Night shift: accepted fixed 75 as 50a0f152f
+2026-12-23T06:41:30+05:30  Night shift: pushing 50a0f152f to aamithkishoretj/excalidraw
+2026-12-23T06:41:33+05:30  Fixer: fixing alarm 110 of 126, attempt 1 of 2
+2026-12-23T06:41:50+05:30  Fixer -> Doorman: fixing alarm 110 of 126, attempt 1 of 2: please check the diff
+2026-12-23T06:41:50+05:30  Doorman: checking the fix for 110
+2026-12-23T06:46:18+05:30  Doorman: committing 110
+2026-12-23T06:46:18+05:30  Doorman -> Night shift: accepted fixed 110 as 01fa1500b
+2026-12-23T06:46:18+05:30  Night shift: pushing 01fa1500b to aamithkishoretj/excalidraw
+2026-12-23T06:46:21+05:30  Fixer: fixing alarm 116 of 126, attempt 1 of 2
+2026-12-23T06:46:43+05:30  Fixer -> Doorman: fixing alarm 116 of 126, attempt 1 of 2: please check the diff
+2026-12-23T06:46:43+05:30  Doorman: checking the fix for 116
+2026-12-23T06:51:13+05:30  Doorman: committing 116
+2026-12-23T06:51:14+05:30  Doorman -> Night shift: accepted fixed 116 as 52f788030
+2026-12-23T06:51:14+05:30  Night shift: pushing 52f788030 to aamithkishoretj/excalidraw
+2026-12-23T06:51:17+05:30  Fixer: fixing alarm 117 of 126, attempt 1 of 2
+2026-12-23T06:51:36+05:30  Fixer -> Doorman: fixing alarm 117 of 126, attempt 1 of 2: please check the diff
+2026-12-23T06:51:36+05:30  Doorman: checking the fix for 117
+2026-12-23T06:56:01+05:30  Doorman: committing 117
+2026-12-23T06:56:02+05:30  Doorman -> Night shift: accepted fixed 117 as 8a3bb54af
+2026-12-23T06:56:02+05:30  Night shift: pushing 8a3bb54af to aamithkishoretj/excalidraw
+2026-12-23T06:56:04+05:30  Night shift: aamithkishoretj/excalidraw is finished
+2026-12-23T06:56:04+05:30  Clerk: getting aamithkishoretj/uptime-kuma ready
+2026-12-23T06:56:07+05:30  Clerk: scanning aamithkishoretj/uptime-kuma at 69f4340ae
+2026-12-23T06:56:08+05:30  Listener: baseline lint on untouched aamithkishoretj/uptime-kuma
+2026-12-23T06:57:16+05:30  Listener: baseline types on untouched aamithkishoretj/uptime-kuma
+2026-12-23T06:57:16+05:30  Listener: baseline tests on untouched aamithkishoretj/uptime-kuma
+2026-12-23T07:04:45+05:30  Listener: 15 test files already fail on untouched code: test/backend-test/monitors/test-push.js, test/backend-test/test-api.ts, test/backend-test/test-better-auth-offline.ts, test/backend-test/test-heartbeat-history-query.ts, test/backend-test/test-initial-admin-env.ts, test/backend-test/test-mcp.ts, test/backend-test/test-migration-v1-to-v3.ts, test/backend-test/test-migration-v2-to-v3.ts, test/backend-test/test-monitor-beat.ts, test/backend-test/test-monitor-send-stats.ts, test/backend-test/test-monitor-timeout.js, test/backend-test/test-push-api.ts, test/backend-test/test-push-prometheus.ts, test/backend-test/test-query-parser.ts, test/backend-test/test-server-config.ts
+2026-12-23T07:04:45+05:30  Clerk -> Listener: aamithkishoretj/uptime-kuma: 48 alarms numbered, 17 to try
+2026-12-23T07:04:45+05:30  Listener: trying alarm 1 of 48: eslint-disable at db/knex_migrations/2025-06-13-0000-maintenance-add-last-start.js:15
+2026-12-23T07:05:31+05:30  Listener -> Triage: alarm 1 of 48 is ringing
+2026-12-23T07:05:31+05:30  Listener: trying alarm 2 of 48: eslint-disable at db/knex_migrations/2025-06-13-0000-maintenance-add-last-start.js:17
+2026-12-23T07:05:33+05:30  Listener -> Triage: alarm 2 of 48 is ringing
+2026-12-23T07:05:33+05:30  Listener: trying alarm 12 of 48: eslint-disable at server/model/monitor.js:737
+2026-12-23T07:05:36+05:30  Listener -> Triage: alarm 12 of 48 is ringing
+2026-12-23T07:05:36+05:30  Listener: trying alarm 15 of 48: eslint-disable at server/proxy.js:119
+2026-12-23T07:05:39+05:30  Listener -> Triage: alarm 15 of 48 is ringing
+2026-12-23T07:05:39+05:30  Listener: trying alarm 16 of 48: eslint-disable at server/proxy.js:121
+2026-12-23T07:05:42+05:30  Listener -> Triage: alarm 16 of 48 is ringing
+2026-12-23T07:05:42+05:30  Listener: trying alarm 17 of 48: eslint-disable at server/proxy.js:138
+2026-12-23T07:05:44+05:30  Listener -> Triage: alarm 17 of 48 is ringing
+2026-12-23T07:05:44+05:30  Listener: trying alarm 20 of 48: eslint-disable at src/components/IncidentHistory.vue:49
+2026-12-23T07:05:47+05:30  Listener -> Triage: alarm 20 of 48 is ringing
+2026-12-23T07:05:47+05:30  Listener: trying alarm 21 of 48: eslint-disable at src/components/MonitorListFilterDropdown.vue:58
+2026-12-23T07:05:50+05:30  Listener -> Triage: alarm 21 of 48 is ringing
+2026-12-23T07:05:50+05:30  Listener: trying alarm 22 of 48: eslint-disable at src/components/PingChart.vue:233
+2026-12-23T07:05:53+05:30  Listener -> Triage: alarm 22 of 48 is ringing
+2026-12-23T07:05:53+05:30  Listener: trying alarm 23 of 48: eslint-disable at src/mixins/socket.js:764
+2026-12-23T07:05:56+05:30  Listener -> Triage: alarm 23 of 48 is ringing
+2026-12-23T07:05:56+05:30  Triage: reading alarm 1 of 48
+2026-12-23T07:06:08+05:30  Triage: alarm 1 of 48 stays snoozed: The suppression is deliberate: start_time is the actual database column name returned by the query, so the camelcase warning is only a naming matter and hides no real defect. Renaming it would change nothing at run time, and editing an already released database migration adds risk for no benefit.
+2026-12-23T07:06:08+05:30  Triage: reading alarm 2 of 48
+2026-12-23T07:06:16+05:30  Triage: alarm 2 of 48 stays snoozed: The suppression is deliberate: start_time is the real database column name, destructured in a migration that has already shipped, so the warning is only about naming style. Renaming it would fix no real problem and would mean editing a historical migration for no change in behaviour.
+2026-12-23T07:06:16+05:30  Triage: reading alarm 12 of 48
+2026-12-23T07:06:26+05:30  Triage: alarm 12 of 48 stays snoozed: The loose comparison is deliberate: the environment variable is always a string while the monitor id is a number, so `==` correctly matches them in this debug-only logging check. There is no real bug behind it, and switching to `===` with a string conversion would behave the same for real ids, so no meaningful test would fail on today's code.
+2026-12-23T07:06:26+05:30  Triage: reading alarm 15 of 48
+2026-12-23T07:06:38+05:30  Triage -> Fixer: alarm 15 of 48 should be fixed: Wrapping the http/https case body in braces scopes HttpCookieProxyAgent and HttpsCookieProxyAgent to that case, which resolves the warning and makes both suppressions in the block unnecessary. It is a change of a few lines with no effect at run time, because httpAgent and httpsAgent are declared outside the switch.
+2026-12-23T07:06:38+05:30  Triage: reading alarm 16 of 48
+2026-12-23T07:06:50+05:30  Triage -> Fixer: alarm 16 of 48 should be fixed: Wrapping the http/https case body in braces scopes both const declarations to that case, so its two no-case-declarations suppressions can be removed. It is a change of a few lines with no effect at run time, because any use of these constants from another case would already throw.
+2026-12-23T07:06:50+05:30  Triage: reading alarm 17 of 48
+2026-12-23T07:07:00+05:30  Triage -> Fixer: alarm 17 of 48 should be fixed: SocksCookieProxyAgent is used only inside the socks case, so wrapping that case body in braces gives the declaration its own block scope and makes the suppression unnecessary. It is a tiny change that does not alter run-time behaviour, because the agent values are assigned to variables declared outside the switch.
+2026-12-23T07:07:00+05:30  Triage: reading alarm 20 of 48
+2026-12-23T07:07:10+05:30  Triage: alarm 20 of 48 stays snoozed: The suppression is deliberate: v-html is needed to render incident Markdown, and getIncidentHTML already passes the marked output through DOMPurify.sanitize before it reaches the page. The same sanitized pattern is used in StatusPage.vue, so there is no real XSS problem to fix here.
+2026-12-23T07:07:10+05:30  Triage: reading alarm 21 of 48
+2026-12-23T07:07:19+05:30  Triage: alarm 21 of 48 stays snoozed: The suppression is deliberate and documented: this unscoped style block imports the global app.scss, so adding `scoped` would rewrite those global selectors to match only this component and could change how the dropdown and its slotted content look. Fixing it properly means separating the global import from the component's own styles, a visual change that a unit test cannot meaningfully verify.
+2026-12-23T07:07:19+05:30  Triage: reading alarm 22 of 48
+2026-12-23T07:07:30+05:30  Triage -> Fixer: alarm 22 of 48 should be fixed: chartPeriodHrs is always a string: it defaults to "0", created() converts any stored value with toString(), and the dropdown assigns object keys, which are strings. Changing the comparison to === "0" is therefore a safe one-line change with no effect at run time, and it matches the strict check chartData() already uses.
+2026-12-23T07:07:30+05:30  Triage: reading alarm 23 of 48
+2026-12-23T07:07:38+05:30  Triage: alarm 23 of 48 stays snoozed: FRONTEND_VERSION is a compile-time constant that Vite's define option replaces with a static value during the frontend build, as the comment above the method says, so no-undef is a false positive here. The suppression is deliberate and narrowly scoped to one line, and there is no real bug behind it to fix.
+2026-12-23T07:07:38+05:30  Fixer: fixing alarm 15 of 48, attempt 1 of 2
+2026-12-23T07:08:00+05:30  Fixer -> Doorman: fixing alarm 15 of 48, attempt 1 of 2: please check the diff
+2026-12-23T07:08:00+05:30  Doorman: checking the fix for 15
+2026-12-23T07:08:01+05:30  Doorman: rejected the fix for 15: changes how the code behaves without adding a test
+2026-12-23T07:08:01+05:30  Listener: trying alarm 24 of 48: eslint-disable at src/pages/Details.vue:14
+2026-12-23T07:08:05+05:30  Listener -> Triage: alarm 24 of 48 is ringing
+2026-12-23T07:08:05+05:30  Listener: trying alarm 25 of 48: eslint-disable at src/pages/Details.vue:534
+2026-12-23T07:08:08+05:30  Listener -> Triage: alarm 25 of 48 is ringing
+2026-12-23T07:08:08+05:30  Listener: trying alarm 26 of 48: eslint-disable at src/pages/StatusPage.vue:346
+2026-12-23T07:08:14+05:30  Listener -> Triage: alarm 26 of 48 is ringing
+2026-12-23T07:08:14+05:30  Listener: trying alarm 27 of 48: eslint-disable at src/pages/StatusPage.vue:436
+2026-12-23T07:08:20+05:30  Listener -> Triage: alarm 27 of 48 is ringing
+2026-12-23T07:08:20+05:30  Listener: trying alarm 28 of 48: eslint-disable at src/pages/StatusPage.vue:452
+2026-12-23T07:08:26+05:30  Listener -> Triage: alarm 28 of 48 is ringing
+2026-12-23T07:08:26+05:30  Listener: trying alarm 29 of 48: eslint-disable at src/pages/StatusPage.vue:577
+2026-12-23T07:08:31+05:30  Listener -> Triage: alarm 29 of 48 is ringing
+2026-12-23T07:08:31+05:30  Listener: trying alarm 30 of 48: eslint-disable at src/pages/StatusPage.vue:671
+2026-12-23T07:08:37+05:30  Listener -> Triage: alarm 30 of 48 is ringing
+2026-12-23T07:08:37+05:30  Triage: reading alarm 24 of 48
+2026-12-23T07:08:47+05:30  Triage: alarm 24 of 48 stays snoozed: The suppression is deliberate: descriptionHTML renders the monitor description as Markdown and already passes the output through DOMPurify.sanitize before it reaches v-html, so there is no real XSS problem to fix. The same sanitized pattern is used in StatusPage.vue and IncidentHistory.vue, and removing v-html would break Markdown descriptions.
+2026-12-23T07:08:47+05:30  Triage: reading alarm 25 of 48
+2026-12-23T07:08:58+05:30  Triage: alarm 25 of 48 stays snoozed: The side effect is deliberate: the comment says it refreshes the screenshot's cache-busting time whenever a new heartbeat arrives, and cacheTime is used only by screenshotURL. Moving it to a watcher would subtly change when the refresh happens, and the repository has no Vue component unit-test setup (only backend and Playwright tests) in which to write a test that fails today and passes after the fix.
+2026-12-23T07:08:58+05:30  Triage: reading alarm 26 of 48
+2026-12-23T07:09:08+05:30  Triage: alarm 26 of 48 stays snoozed: The suppression is deliberate: getIncidentHTML renders the incident's Markdown with marked and passes it through DOMPurify.sanitize before it reaches v-html, so the reported XSS risk is already handled. Rendering Markdown as HTML needs v-html here, and the same sanitized pattern is used for the description, footer and maintenance text in this file.
+2026-12-23T07:09:08+05:30  Triage: reading alarm 27 of 48
+2026-12-23T07:09:18+05:30  Triage: alarm 27 of 48 stays snoozed: The suppression is deliberate: maintenanceHTML() renders the maintenance description as Markdown and passes the result through DOMPurify.sanitize before it reaches v-html, so the reported XSS risk is already handled. Rendering Markdown needs v-html here, and the page uses the same sanitized pattern for its description, footer and incident content.
+2026-12-23T07:09:18+05:30  Triage: reading alarm 28 of 48
+2026-12-23T07:09:27+05:30  Triage: alarm 28 of 48 stays snoozed: The suppression is deliberate: descriptionHTML renders the Markdown description with marked and passes the result through DOMPurify.sanitize before it reaches v-html, so the reported XSS risk is already handled. Removing v-html would break the intended Markdown formatting without fixing a real problem.
+2026-12-23T07:09:27+05:30  Triage: reading alarm 29 of 48
+2026-12-23T07:09:37+05:30  Triage: alarm 29 of 48 stays snoozed: The suppression is deliberate: footerHTML renders the user's Markdown footer and already passes it through DOMPurify.sanitize(marked(...)) before v-html, so the reported XSS risk is handled. Removing v-html would break Markdown rendering in the footer without fixing a real problem.
+2026-12-23T07:09:37+05:30  Triage: reading alarm 30 of 48
+2026-12-23T07:09:52+05:30  Triage -> Fixer: alarm 30 of 48 should be fixed: The auto-refresh interval stored in feedInterval is never cleared, so after leaving the status page it keeps requesting heartbeats and overwriting the shared $root.heartbeatList. A small beforeUnmount hook that clears feedInterval and the updateCountdown timer fixes this and makes the suppression unnecessary, and a unit test with fake timers can check that polling stops after unmount.
+2026-12-23T07:09:52+05:30  Fixer: fixing alarm 15 of 48, attempt 2 of 2
+2026-12-23T07:10:11+05:30  Fixer -> Doorman: fixing alarm 15 of 48, attempt 2 of 2: please check the diff
+2026-12-23T07:10:11+05:30  Doorman: checking the fix for 15
+2026-12-23T07:10:12+05:30  Doorman: rejected the fix for 15: changes how the code behaves without adding a test
+2026-12-23T07:10:12+05:30  Fixer: fixing alarm 16 of 48, attempt 1 of 2
+2026-12-23T07:10:34+05:30  Fixer -> Doorman: fixing alarm 16 of 48, attempt 1 of 2: please check the diff
+2026-12-23T07:10:34+05:30  Doorman: checking the fix for 16
+2026-12-23T07:10:34+05:30  Doorman: rejected the fix for 16: changes how the code behaves without adding a test
+2026-12-23T07:10:34+05:30  Fixer: fixing alarm 16 of 48, attempt 2 of 2
+2026-12-23T07:10:59+05:30  Fixer -> Doorman: fixing alarm 16 of 48, attempt 2 of 2: please check the diff
+2026-12-23T07:10:59+05:30  Doorman: checking the fix for 16
+2026-12-23T07:11:00+05:30  Doorman: rejected the fix for 16: changes how the code behaves without adding a test
+2026-12-23T07:11:00+05:30  Fixer: fixing alarm 17 of 48, attempt 1 of 2
+2026-12-23T07:11:16+05:30  Fixer -> Doorman: fixing alarm 17 of 48, attempt 1 of 2: please check the diff
+2026-12-23T07:11:16+05:30  Doorman: checking the fix for 17
+2026-12-23T07:11:17+05:30  Doorman: rejected the fix for 17: changes how the code behaves without adding a test
+2026-12-23T07:11:17+05:30  Fixer: fixing alarm 17 of 48, attempt 2 of 2
+2026-12-23T07:11:33+05:30  Fixer -> Doorman: fixing alarm 17 of 48, attempt 2 of 2: please check the diff
+2026-12-23T07:11:33+05:30  Doorman: checking the fix for 17
+2026-12-23T07:11:33+05:30  Doorman: rejected the fix for 17: changes how the code behaves without adding a test
+2026-12-23T07:11:34+05:30  Fixer: fixing alarm 22 of 48, attempt 1 of 2
+2026-12-23T07:11:50+05:30  Fixer -> Doorman: fixing alarm 22 of 48, attempt 1 of 2: please check the diff
+2026-12-23T07:11:50+05:30  Doorman: checking the fix for 22
+2026-12-23T07:11:50+05:30  Doorman: rejected the fix for 22: changes how the code behaves without adding a test
+2026-12-23T07:11:50+05:30  Fixer: fixing alarm 22 of 48, attempt 2 of 2
+2026-12-23T07:12:11+05:30  Fixer -> Doorman: fixing alarm 22 of 48, attempt 2 of 2: please check the diff
+2026-12-23T07:12:11+05:30  Doorman: checking the fix for 22
+2026-12-23T07:12:12+05:30  Doorman: rejected the fix for 22: changes how the code behaves without adding a test
+2026-12-23T07:12:12+05:30  Fixer: fixing alarm 30 of 48, attempt 1 of 2
+2026-12-23T07:13:05+05:30  Fixer -> Doorman: fixing alarm 30 of 48, attempt 1 of 2: please check the diff
+2026-12-23T07:13:05+05:30  Doorman: checking the fix for 30
+2026-12-23T07:16:40+05:30  Doorman: committing 30
+2026-12-23T07:16:41+05:30  Doorman -> Night shift: accepted fixed 30 as d6011f026
+2026-12-23T07:16:41+05:30  Night shift: pushing d6011f026 to aamithkishoretj/uptime-kuma
+2026-12-23T07:16:44+05:30  Night shift: opening the pull request on aamithkishoretj/uptime-kuma
+2026-12-23T07:16:48+05:30  Night shift: draft pull request: https://github.com/aamithkishoretj/uptime-kuma/pull/1
+2026-12-23T07:16:48+05:30  Night shift: aamithkishoretj/uptime-kuma is finished
+2026-12-23T07:16:48+05:30  Night shift: duty round 1: reading SonarQube and looking for work to retry
+2026-12-23T07:16:49+05:30  Night shift: duty round 1 found: excalidraw: SonarQube has not analyzed this: the project has no analysis at all, 1 failed Tirion calls to retry; uptime-kuma: SonarQube has not analyzed this: the project has no analysis at all, 0 failed Tirion calls to retry
+2026-12-23T07:16:49+05:30  Triage: reading alarm 69 of 126
+2026-12-23T07:17:16+05:30  Triage: alarm 69 of 126 stays snoozed: The test expects the arrow to stop at the rectangle's outline (width about 85.76), but today it runs all the way to the cursor inside the shape (width 150); I did not trace the root cause, and whether this is a bug or an intended binding change is unclear. Making the test pass unchanged would likely mean altering the shared arrow-binding strategy code, which has many interacting inside/orbit cases, and the test also pins exact sizes after later moves, so a small, safe fix is not evident.
+2026-12-23T07:17:16+05:30  Night shift: aamithkishoretj/excalidraw is finished
+2026-12-23T07:17:16+05:30  Night shift: waiting until 7:31:48 am for the next duty round
+2026-12-23T07:31:48+05:30  Night shift: duty round 2: reading SonarQube and looking for work to retry
+2026-12-23T07:31:49+05:30  Night shift: duty round 2 found: excalidraw: SonarQube has not analyzed this: the project has no analysis at all, 0 failed Tirion calls to retry; uptime-kuma: SonarQube has not analyzed this: the project has no analysis at all, 0 failed Tirion calls to retry
+2026-12-23T07:31:49+05:30  Night shift: waiting until 7:46:48 am for the next duty round
+2026-12-23T07:46:48+05:30  Night shift: duty round 3: reading SonarQube and looking for work to retry
+2026-12-23T07:46:49+05:30  Night shift: duty round 3 found: excalidraw: SonarQube has not analyzed this: the project has no analysis at all, 0 failed Tirion calls to retry; uptime-kuma: SonarQube has not analyzed this: the project has no analysis at all, 0 failed Tirion calls to retry
+2026-12-23T07:46:49+05:30  Night shift: waiting until 8:01:48 am for the next duty round
+2026-12-23T08:01:48+05:30  Night shift: duty round 4: reading SonarQube and looking for work to retry
+2026-12-23T08:01:49+05:30  Night shift: duty round 4 found: excalidraw: SonarQube has not analyzed this: the project has no analysis at all, 0 failed Tirion calls to retry; uptime-kuma: SonarQube has not analyzed this: the project has no analysis at all, 0 failed Tirion calls to retry
+2026-12-23T08:01:49+05:30  Night shift: waiting until 8:16:48 am for the next duty round
+2026-12-23T08:16:48+05:30  Night shift: duty round 5: reading SonarQube and looking for work to retry
+2026-12-23T08:16:50+05:30  Night shift: duty round 5 found: excalidraw: SonarQube has not analyzed this: the project has no analysis at all, 0 failed Tirion calls to retry; uptime-kuma: SonarQube has not analyzed this: the project has no analysis at all, 0 failed Tirion calls to retry
+2026-12-23T08:16:50+05:30  Night shift: waiting until 8:31:48 am for the next duty round
+2026-12-23T08:31:48+05:30  Night shift: duty round 6: reading SonarQube and looking for work to retry
+2026-12-23T08:31:49+05:30  Night shift: duty round 6 found: excalidraw: SonarQube has not analyzed this: the project has no analysis at all, 0 failed Tirion calls to retry; uptime-kuma: SonarQube has not analyzed this: the project has no analysis at all, 0 failed Tirion calls to retry
+2026-12-23T08:31:49+05:30  Night shift: waiting until 8:46:48 am for the next duty round
+2026-12-23T08:46:48+05:30  Night shift: duty round 7: reading SonarQube and looking for work to retry
+2026-12-23T08:46:49+05:30  Night shift: duty round 7 found: excalidraw: SonarQube has not analyzed this: the project has no analysis at all, 0 failed Tirion calls to retry; uptime-kuma: SonarQube has not analyzed this: the project has no analysis at all, 0 failed Tirion calls to retry
+2026-12-23T08:46:49+05:30  Night shift: waiting until 9:01:48 am for the next duty round
+2026-12-23T09:01:48+05:30  Night shift: duty round 8: reading SonarQube and looking for work to retry
+2026-12-23T09:01:49+05:30  Night shift: duty round 8 found: excalidraw: SonarQube has not analyzed this: the project has no analysis at all, 0 failed Tirion calls to retry; uptime-kuma: SonarQube has not analyzed this: the project has no analysis at all, 0 failed Tirion calls to retry
+2026-12-23T09:01:49+05:30  Night shift: waiting until 9:16:48 am for the next duty round
+2026-12-23T09:16:48+05:30  Night shift: duty round 9: reading SonarQube and looking for work to retry
+2026-12-23T09:16:50+05:30  Night shift: duty round 9 found: excalidraw: SonarQube has not analyzed this: the project has no analysis at all, 0 failed Tirion calls to retry; uptime-kuma: SonarQube has not analyzed this: the project has no analysis at all, 0 failed Tirion calls to retry
+2026-12-23T09:16:50+05:30  Night shift: waiting until 9:31:48 am for the next duty round
+2026-12-23T09:31:48+05:30  Night shift: duty round 10: reading SonarQube and looking for work to retry
+2026-12-23T09:31:49+05:30  Night shift: duty round 10 found: excalidraw: SonarQube has not analyzed this: the project has no analysis at all, 0 failed Tirion calls to retry; uptime-kuma: SonarQube has not analyzed this: the project has no analysis at all, 0 failed Tirion calls to retry
+2026-12-23T09:31:49+05:30  Night shift: waiting until 9:46:48 am for the next duty round
+2026-12-23T09:46:48+05:30  Night shift: duty round 11: reading SonarQube and looking for work to retry
+2026-12-23T09:46:51+05:30  Night shift: duty round 11 found: excalidraw: SonarQube has not analyzed this: the project has no analysis at all, 0 failed Tirion calls to retry; uptime-kuma: SonarQube has not analyzed this: the project has no analysis at all, 0 failed Tirion calls to retry
+2026-12-23T09:46:51+05:30  Night shift: waiting until 9:52:21 am to wrap up
+2026-12-23T09:52:22+05:30  Night shift: SonarQube on https://github.com/aamithkishoretj/excalidraw/pull/2 at 8a3bb54af: SonarQube has not analyzed this: the project has no analysis at all
+2026-12-23T09:52:22+05:30  Night shift: SonarQube on https://github.com/aamithkishoretj/uptime-kuma/pull/1 at d6011f026: SonarQube has not analyzed this: the project has no analysis at all
+2026-12-23T09:52:25+05:30  Morning caller: wake-up call written: ~\unsnooze\runs\20261223-034221\morning-report.html

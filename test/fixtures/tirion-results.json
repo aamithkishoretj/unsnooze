@@ -1,0 +1,48 @@
+{
+  "_source": "Rebuilt from the fields the reviewer reported after running tirion 0.6.0.998 (claude-plan, claude-opus-5-6) on 2026-12-23. Not raw captures: answer texts and cost amounts are placeholders. The placement of the error field is assumed.",
+  "schema_unsupported": {
+    "code": 1,
+    "result": {
+      "exit_classification": "failure",
+      "error": "--output-schema is not supported for provider `claude_code`",
+      "final_text": ""
+    }
+  },
+  "triage_success": {
+    "code": 0,
+    "result": {
+      "exit_classification": "success",
+      "outcome": { "status": "completed" },
+      "final_text": "{\"verdict\":\"leave\",\"reason\":\"The weekly limit reached banner is intentional.\"}",
+      "usage": { "session": { "estimated_usd_micros": 21000, "subscription_covered_usd_micros": 21000 } }
+    }
+  },
+  "fixer_asked_for_shell": {
+    "code": 1,
+    "result": {
+      "exit_classification": "permission_fail",
+      "incomplete": { "reason": "fail_on_ask" },
+      "final_text": "",
+      "usage": { "session": { "estimated_usd_micros": 30000, "subscription_covered_usd_micros": 30000 } }
+    }
+  },
+  "fixer_success": {
+    "code": 0,
+    "result": {
+      "exit_classification": "success",
+      "outcome": { "status": "completed" },
+      "permissions": { "denied": 0 },
+      "final_text": "Removed the comment.",
+      "usage": { "session": { "estimated_usd_micros": 25000, "subscription_covered_usd_micros": 25000 } }
+    }
+  },
+  "billed_past_plan": {
+    "code": 0,
+    "result": {
+      "exit_classification": "success",
+      "outcome": { "status": "completed" },
+      "final_text": "Removed the comment.",
+      "usage": { "session": { "estimated_usd_micros": 25000, "subscription_covered_usd_micros": 24000 } }
+    }
+  }
+}

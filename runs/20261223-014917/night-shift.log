@@ -1,0 +1,51 @@
+2026-12-23T01:49:22+05:30  Night shift: run 20261223-014917 starts, until 23/12/2026, 2:49:17 am
+2026-12-23T01:49:23+05:30  Clerk: getting aamithkishoretj/excalidraw ready
+2026-12-23T01:49:25+05:30  Clerk: scanning aamithkishoretj/excalidraw at c2afe49b0
+2026-12-23T01:49:28+05:30  Listener: baseline lint on untouched aamithkishoretj/excalidraw
+2026-12-23T01:52:52+05:30  Listener: baseline types on untouched aamithkishoretj/excalidraw
+2026-12-23T01:53:03+05:30  Listener: baseline tests on untouched aamithkishoretj/excalidraw
+2026-12-23T01:57:09+05:30  Clerk -> Listener: aamithkishoretj/excalidraw: 126 alarms numbered, 6 to try
+2026-12-23T01:57:09+05:30  Listener: trying alarm 6 of 126: eslint-disable at excalidraw-app/app-jotai.ts:1
+2026-12-23T01:57:16+05:30  Listener -> Triage: alarm 6 of 126 is ringing
+2026-12-23T01:57:16+05:30  Listener: trying alarm 7 of 126: ts-ignore at excalidraw-app/app-jotai.ts:28
+2026-12-23T01:57:41+05:30  Listener -> Triage: alarm 7 of 126 is ringing
+2026-12-23T01:57:41+05:30  Listener: trying alarm 8 of 126: eslint-disable at excalidraw-app/app-jotai.ts:33
+2026-12-23T01:57:47+05:30  Listener -> Triage: alarm 8 of 126 is ringing
+2026-12-23T01:57:47+05:30  Listener: trying alarm 9 of 126: ts-ignore at excalidraw-app/collab/Collab.tsx:781
+2026-12-23T01:58:12+05:30  Listener -> Triage: alarm 9 of 126 is ringing
+2026-12-23T01:58:12+05:30  Listener: trying alarm 60 of 126: ts-expect-error at packages/excalidraw/subset/harfbuzz/harfbuzz-loader.ts:29
+2026-12-23T01:58:37+05:30  Listener -> Triage: alarm 60 of 126 is ringing
+2026-12-23T01:58:37+05:30  Listener: trying alarm 69 of 126: skipped-test at packages/excalidraw/tests/element/binding.test.tsx:575
+2026-12-23T01:59:17+05:30  Listener -> Triage: alarm 69 of 126 is ringing
+2026-12-23T01:59:17+05:30  Triage: reading alarm 6 of 126
+2026-12-23T01:59:29+05:30  Triage: alarm 6 of 126 stays snoozed: The suppression is deliberate: app-jotai.ts is the app-specific wrapper module that the lint rule tells other code to use, so it has to import from "jotai" directly. There is no underlying problem to fix.
+2026-12-23T01:59:29+05:30  Triage: reading alarm 7 of 126
+2026-12-23T01:59:49+05:30  Triage: answer 1 for alarm 7 of 126 was not usable
+2026-12-23T02:00:02+05:30  Triage -> Fixer: alarm 7 of 126 should be fixed: The error is only a TypeScript narrowing limit: after the typeof check, initialValue is `(() => T) | (T & Function)`, and the bare Function part is not callable. Replacing the blanket ignore with a narrow cast, `setValue((initialValue as () => T)())`, should resolve it with no run-time change, so no new test is needed; I have not run the type checker on this.
+2026-12-23T02:00:02+05:30  Triage: reading alarm 8 of 126
+2026-12-23T02:00:14+05:30  Triage: alarm 8 of 126 stays snoozed: The empty dependency array is deliberate: the hook sets the atom's initial value once on mount. Its only caller, in excalidraw-app/App.tsx, passes an inline arrow function, so adding the dependencies would re-run the effect on every render and overwrite later updates to isCollaboratingAtom.
+2026-12-23T02:00:14+05:30  Triage: reading alarm 9 of 126
+2026-12-23T02:00:22+05:30  Triage: alarm 9 of 126 stays snoozed: The suppression is deliberate: it marks a compatibility fallback that reads the legacy misspelled `socketID` field from older clients' messages (#2094, #2097), which the current payload type intentionally omits. There is no runtime bug behind it, so removing the fallback could break older peers, and typing the legacy field would only silence the checker without fixing any behaviour.
+2026-12-23T02:00:22+05:30  Triage: reading alarm 60 of 126
+2026-12-23T02:00:36+05:30  Triage -> Fixer: alarm 60 of 126 should be fixed: The suppression comment is wrong: `memory` is the module's exported WebAssembly.Memory, whose `.buffer` is a standard property, and TypeScript only complains because exports are typed as the broad ExportValue union. Casting it on that line (`harfbuzzJsWasm.memory as WebAssembly.Memory`) should resolve the error with no run-time change, since the bindings take the exports as `any`; I did not run the type check.
+2026-12-23T02:00:36+05:30  Triage: reading alarm 69 of 126
+2026-12-23T02:00:55+05:30  Triage: alarm 69 of 126 stays snoozed: The test pins exact arrow coordinates (85.76, then 234 by 117) through a long bind, move, unbind and re-bind sequence, while the arrow now ends at the pointer (150), and I did not establish whether that is a real defect or outdated expectations. Making it pass unchanged would probably mean altering the intricate, widely used arrow binding logic in packages/element/src/binding.ts, which is too risky without a confirmed small root cause.
+2026-12-23T02:00:55+05:30  Fixer: fixing alarm 7 of 126, attempt 1 of 2
+2026-12-23T02:01:14+05:30  Fixer -> Doorman: fixing alarm 7 of 126, attempt 1 of 2: please check the diff
+2026-12-23T02:01:14+05:30  Doorman: checking the fix for 7
+2026-12-23T02:01:42+05:30  Night shift: resuming run 20261223-014917; it stopped at: Doorman: checking the fix for 7
+2026-12-23T02:01:42+05:30  Doorman: checking the fix for 7
+2026-12-23T02:06:19+05:30  Doorman: committing 7
+2026-12-23T02:06:20+05:30  Doorman -> Night shift: accepted fixed 7 as e789d1f98
+2026-12-23T02:06:20+05:30  Night shift: pushing e789d1f98 to aamithkishoretj/excalidraw
+2026-12-23T02:06:22+05:30  Night shift: opening the pull request on aamithkishoretj/excalidraw
+2026-12-23T02:06:27+05:30  Night shift: draft pull request: https://github.com/aamithkishoretj/excalidraw/pull/1
+2026-12-23T02:06:27+05:30  Fixer: fixing alarm 60 of 126, attempt 1 of 2
+2026-12-23T02:06:48+05:30  Fixer -> Doorman: fixing alarm 60 of 126, attempt 1 of 2: please check the diff
+2026-12-23T02:06:48+05:30  Doorman: checking the fix for 60
+2026-12-23T02:11:07+05:30  Doorman: committing 60
+2026-12-23T02:11:08+05:30  Doorman -> Night shift: accepted fixed 60 as 29c4befd7
+2026-12-23T02:11:08+05:30  Night shift: pushing 29c4befd7 to aamithkishoretj/excalidraw
+2026-12-23T02:11:11+05:30  Night shift: aamithkishoretj/excalidraw is finished
+2026-12-23T02:11:12+05:30  Night shift: SonarQube on https://github.com/aamithkishoretj/excalidraw/pull/1 at 29c4befd7: SonarQube has not analyzed this: the project has no analysis at all
+2026-12-23T02:11:13+05:30  Morning caller: wake-up call written: ~\unsnooze\runs\20261223-014917\morning-report.html

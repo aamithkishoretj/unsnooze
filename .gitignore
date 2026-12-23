@@ -155,3 +155,13 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# unsnooze: the logs and reports of real runs are committed. State, local paths and sample runs are not.
+/runs/sample/
+/runs/*/*
+!/runs/*/night-shift.log
+!/runs/*/handoffs.jsonl
+!/runs/*/morning-report.html
+!/runs/*/morning-report.md
+/work/
+/unsnooze.config.local.json
