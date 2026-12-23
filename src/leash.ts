@@ -4,6 +4,7 @@
  * the resumed run is already using.
  */
 import { spawn, spawnSync } from "node:child_process";
+import { join } from "node:path";
 
 const [command, ...args] = process.argv.slice(2);
 if (command === undefined) throw new Error("leash: no command given");
@@ -14,7 +15,9 @@ const child = spawn(command, args, { stdio: "inherit", detached: posix, windowsH
 function endTree(): void {
   if (child.pid === undefined) return;
   if (!posix) {
-    const killed = spawnSync("taskkill", ["/PID", String(child.pid), "/T", "/F"], { stdio: "ignore", windowsHide: true });
+    // By its full path: a program of the same name in a folder on PATH must never run instead.
+    const taskkill = join(process.env.SystemRoot ?? "C:\\Windows", "System32", "taskkill.exe");
+    const killed = spawnSync(taskkill, ["/PID", String(child.pid), "/T", "/F"], { stdio: "ignore", windowsHide: true });
     // Restricted accounts can be refused taskkill. Stopping the command itself is then the best left.
     if (killed.status !== 0) child.kill("SIGKILL");
     return;
