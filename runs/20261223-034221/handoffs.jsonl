@@ -1,0 +1,236 @@
+{"at":"2026-12-22T22:18:06.181Z","from":"Clerk","to":"Listener","message":"aamithkishoretj/excalidraw: 126 alarms numbered, 119 to try"}
+{"at":"2026-12-22T22:18:12.142Z","from":"Listener","to":"Triage","message":"alarm 6 of 126 is ringing"}
+{"at":"2026-12-22T22:18:38.624Z","from":"Listener","to":"Triage","message":"alarm 7 of 126 is ringing"}
+{"at":"2026-12-22T22:18:44.230Z","from":"Listener","to":"Triage","message":"alarm 8 of 126 is ringing"}
+{"at":"2026-12-22T22:19:13.461Z","from":"Listener","to":"Triage","message":"alarm 9 of 126 is ringing"}
+{"at":"2026-12-22T22:19:46.641Z","from":"Listener","to":"Triage","message":"alarm 10 of 126 is ringing"}
+{"at":"2026-12-22T22:20:21.002Z","from":"Listener","to":"Triage","message":"alarm 11 of 126 is ringing"}
+{"at":"2026-12-22T22:20:55.586Z","from":"Listener","to":"Triage","message":"alarm 12 of 126 is ringing"}
+{"at":"2026-12-22T22:21:01.479Z","from":"Listener","to":"Triage","message":"alarm 13 of 126 is ringing"}
+{"at":"2026-12-22T22:21:07.493Z","from":"Listener","to":"Triage","message":"alarm 14 of 126 is ringing"}
+{"at":"2026-12-22T22:21:13.995Z","from":"Listener","to":"Triage","message":"alarm 15 of 126 is ringing"}
+{"at":"2026-12-22T22:21:37.697Z","from":"Triage","to":"Fixer","message":"alarm 7 of 126 should be fixed: The error occurs because the typeof check narrows initialValue to `(T & Function) | (() => T)`, and the `T & Function` part has no call signature. Replacing the blanket ts-ignore with a narrow cast, `setValue((initialValue as () => T)())`, states the intended lazy-initializer contract and restores type checking on that line, with no change at run time."}
+{"at":"2026-12-22T22:23:00.637Z","from":"Triage","to":"Fixer","message":"alarm 15 of 126 should be fixed: The inferred `_` is never used, so `~brand${infer _}` can be written as `~brand${string}`, which matches the same keys and makes the suppression unnecessary. This is a one-line, type-only change with no effect at run time."}
+{"at":"2026-12-22T22:23:21.283Z","from":"Fixer","to":"Doorman","message":"fixing alarm 7 of 126, attempt 1 of 2: please check the diff"}
+{"at":"2026-12-22T22:27:29.606Z","from":"Doorman","to":"Night shift","message":"accepted fixed 7 as 1d80c3cbf"}
+{"at":"2026-12-22T22:27:43.370Z","from":"Listener","to":"Triage","message":"alarm 16 of 126 is ringing"}
+{"at":"2026-12-22T22:27:49.282Z","from":"Listener","to":"Triage","message":"alarm 17 of 126 is ringing"}
+{"at":"2026-12-22T22:27:55.363Z","from":"Listener","to":"Triage","message":"alarm 18 of 126 is ringing"}
+{"at":"2026-12-22T22:28:03.015Z","from":"Listener","to":"Triage","message":"alarm 19 of 126 is ringing"}
+{"at":"2026-12-22T22:28:09.464Z","from":"Listener","to":"Triage","message":"alarm 20 of 126 is ringing"}
+{"at":"2026-12-22T22:28:16.054Z","from":"Listener","to":"Triage","message":"alarm 21 of 126 is ringing"}
+{"at":"2026-12-22T22:28:44.962Z","from":"Listener","to":"Triage","message":"alarm 22 of 126 is ringing"}
+{"at":"2026-12-22T22:28:51.674Z","from":"Listener","to":"Triage","message":"alarm 23 of 126 is ringing"}
+{"at":"2026-12-22T22:28:58.324Z","from":"Listener","to":"Fixer","message":"alarm 24 of 126 is silent and can be removed"}
+{"at":"2026-12-22T22:29:04.553Z","from":"Listener","to":"Fixer","message":"alarm 25 of 126 is silent and can be removed"}
+{"at":"2026-12-22T22:29:16.379Z","from":"Triage","to":"Fixer","message":"alarm 16 of 126 should be fixed: The inferred type variable `_` is never used, so `~brand~${infer _}` can be written as `~brand~${string}`, which matches the same keys and removes the need for the suppression. This is a one-line, type-only change with no effect at run time."}
+{"at":"2026-12-22T22:29:55.278Z","from":"Triage","to":"Fixer","message":"alarm 20 of 126 should be fixed: The inner `if (oppositeBinding.mode === \"orbit\")` branch always returns, so the `else` is redundant. Removing it and dedenting its body lets the suppression go with a tiny edit that does not change runtime behaviour."}
+{"at":"2026-12-22T22:30:47.904Z","from":"Triage","to":"Fixer","message":"alarm 23 of 126 should be fixed: Linear, arrow and freedraw constructors do pass `points` through to `_newElementBase`, but its parameter type leaves the property out, so the diagnostic log needs the suppression to read it. Narrowing with `\"points\" in rest ? rest.points : undefined` in that one log statement makes the access type-safe and logs the same value as today."}
+{"at":"2026-12-22T22:31:06.851Z","from":"Fixer","to":"Doorman","message":"fixing alarm 15 of 126, attempt 1 of 2: please check the diff"}
+{"at":"2026-12-22T22:35:41.117Z","from":"Doorman","to":"Night shift","message":"accepted fixed 15 as 9d3a1e4da"}
+{"at":"2026-12-22T22:36:08.917Z","from":"Listener","to":"Fixer","message":"alarm 26 of 126 is silent and can be removed"}
+{"at":"2026-12-22T22:36:18.539Z","from":"Listener","to":"Fixer","message":"alarm 27 of 126 is silent and can be removed"}
+{"at":"2026-12-22T22:36:28.305Z","from":"Listener","to":"Triage","message":"alarm 28 of 126 is ringing"}
+{"at":"2026-12-22T22:36:38.078Z","from":"Listener","to":"Fixer","message":"alarm 29 of 126 is silent and can be removed"}
+{"at":"2026-12-22T22:37:03.052Z","from":"Listener","to":"Triage","message":"alarm 30 of 126 is ringing"}
+{"at":"2026-12-22T22:37:08.691Z","from":"Listener","to":"Triage","message":"alarm 31 of 126 is ringing"}
+{"at":"2026-12-22T22:37:22.221Z","from":"Listener","to":"Triage","message":"alarm 32 of 126 is ringing"}
+{"at":"2026-12-22T22:37:29.185Z","from":"Listener","to":"Triage","message":"alarm 33 of 126 is ringing"}
+{"at":"2026-12-22T22:37:36.114Z","from":"Listener","to":"Triage","message":"alarm 34 of 126 is ringing"}
+{"at":"2026-12-22T22:37:43.135Z","from":"Listener","to":"Triage","message":"alarm 35 of 126 is ringing"}
+{"at":"2026-12-22T22:39:21.729Z","from":"Fixer","to":"Doorman","message":"fixing alarm 16 of 126, attempt 1 of 2: please check the diff"}
+{"at":"2026-12-22T22:43:51.680Z","from":"Doorman","to":"Night shift","message":"accepted fixed 16 as 69ded1e14"}
+{"at":"2026-12-22T22:44:00.930Z","from":"Listener","to":"Triage","message":"alarm 36 of 126 is ringing"}
+{"at":"2026-12-22T22:44:10.389Z","from":"Listener","to":"Triage","message":"alarm 37 of 126 is ringing"}
+{"at":"2026-12-22T22:44:16.304Z","from":"Listener","to":"Triage","message":"alarm 38 of 126 is ringing"}
+{"at":"2026-12-22T22:44:23.837Z","from":"Listener","to":"Triage","message":"alarm 39 of 126 is ringing"}
+{"at":"2026-12-22T22:44:30.220Z","from":"Listener","to":"Triage","message":"alarm 40 of 126 is ringing"}
+{"at":"2026-12-22T22:44:36.217Z","from":"Listener","to":"Triage","message":"alarm 41 of 126 is ringing"}
+{"at":"2026-12-22T22:44:42.185Z","from":"Listener","to":"Triage","message":"alarm 42 of 126 is ringing"}
+{"at":"2026-12-22T22:44:48.236Z","from":"Listener","to":"Fixer","message":"alarm 43 of 126 is silent and can be removed"}
+{"at":"2026-12-22T22:45:13.254Z","from":"Listener","to":"Triage","message":"alarm 44 of 126 is ringing"}
+{"at":"2026-12-22T22:45:19.125Z","from":"Listener","to":"Fixer","message":"alarm 45 of 126 is silent and can be removed"}
+{"at":"2026-12-22T22:47:11.542Z","from":"Fixer","to":"Doorman","message":"fixing alarm 20 of 126, attempt 1 of 2: please check the diff"}
+{"at":"2026-12-22T22:47:36.923Z","from":"Listener","to":"Triage","message":"alarm 46 of 126 is ringing"}
+{"at":"2026-12-22T22:47:42.996Z","from":"Listener","to":"Triage","message":"alarm 47 of 126 is ringing"}
+{"at":"2026-12-22T22:47:48.981Z","from":"Listener","to":"Fixer","message":"alarm 48 of 126 is silent and can be removed"}
+{"at":"2026-12-22T22:47:58.071Z","from":"Listener","to":"Triage","message":"alarm 49 of 126 is ringing"}
+{"at":"2026-12-22T22:48:07.110Z","from":"Listener","to":"Triage","message":"alarm 50 of 126 is ringing"}
+{"at":"2026-12-22T22:48:32.003Z","from":"Listener","to":"Triage","message":"alarm 51 of 126 is ringing"}
+{"at":"2026-12-22T22:48:38.841Z","from":"Listener","to":"Triage","message":"alarm 52 of 126 is ringing"}
+{"at":"2026-12-22T22:48:45.741Z","from":"Listener","to":"Triage","message":"alarm 53 of 126 is ringing"}
+{"at":"2026-12-22T22:48:51.531Z","from":"Listener","to":"Triage","message":"alarm 54 of 126 is ringing"}
+{"at":"2026-12-22T22:49:16.184Z","from":"Listener","to":"Triage","message":"alarm 55 of 126 is ringing"}
+{"at":"2026-12-22T22:49:30.394Z","from":"Triage","to":"Fixer","message":"alarm 46 of 126 should be fixed: The error is only a typing gap: React's JSXElementConstructor type does not declare the optional static displayName that these menu components set. A narrow cast of child.type to a type with an optional displayName, such as React.ComponentType, removes the need for the suppression at both property reads without changing runtime behaviour."}
+{"at":"2026-12-22T22:49:42.748Z","from":"Triage","to":"Fixer","message":"alarm 47 of 126 should be fixed: The suppression only hides that `JSXElementConstructor<any>` does not declare the optional `displayName` property, so narrowing `child.type` to `React.ComponentType<any>` before comparing it types the access properly. This is a small change to types only, confined to this file, and the menu component lookup behaves the same at run time."}
+{"at":"2026-12-22T22:51:08.019Z","from":"Triage","to":"Fixer","message":"alarm 55 of 126 should be fixed: The package simply ships no type declarations, so adding a one-line `declare module \"canvas-roundrect-polyfill\";` to the existing global.d.ts, which already declares other untyped modules this way, lets the suppression be removed. The change affects types only and does not alter what the code does at run time."}
+{"at":"2026-12-22T22:51:24.381Z","from":"Fixer","to":"Doorman","message":"fixing alarm 20 of 126, attempt 2 of 2: please check the diff"}
+{"at":"2026-12-22T22:51:32.043Z","from":"Listener","to":"Triage","message":"alarm 56 of 126 is ringing"}
+{"at":"2026-12-22T22:51:38.179Z","from":"Listener","to":"Triage","message":"alarm 57 of 126 is ringing"}
+{"at":"2026-12-22T22:52:03.384Z","from":"Listener","to":"Triage","message":"alarm 58 of 126 is ringing"}
+{"at":"2026-12-22T22:52:27.691Z","from":"Listener","to":"Triage","message":"alarm 59 of 126 is ringing"}
+{"at":"2026-12-22T22:52:52.939Z","from":"Listener","to":"Triage","message":"alarm 60 of 126 is ringing"}
+{"at":"2026-12-22T22:52:59.065Z","from":"Listener","to":"Triage","message":"alarm 61 of 126 is ringing"}
+{"at":"2026-12-22T22:53:05.563Z","from":"Listener","to":"Fixer","message":"alarm 62 of 126 is silent and can be removed"}
+{"at":"2026-12-22T22:53:12.414Z","from":"Listener","to":"Triage","message":"alarm 63 of 126 is ringing"}
+{"at":"2026-12-22T22:53:18.518Z","from":"Listener","to":"Triage","message":"alarm 64 of 126 is ringing"}
+{"at":"2026-12-22T22:53:25.061Z","from":"Listener","to":"Triage","message":"alarm 65 of 126 is ringing"}
+{"at":"2026-12-22T22:53:38.398Z","from":"Triage","to":"Fixer","message":"alarm 56 of 126 should be fixed: `scale` is a non-standard WebKit property missing from the DOM `TouchEvent` type, so the runtime check is correct and only the type is incomplete. Typing the handler parameter as `TouchEvent & { scale?: number }` removes the need for the suppression with no change to what the code does at run time."}
+{"at":"2026-12-22T22:54:36.652Z","from":"Triage","to":"Fixer","message":"alarm 58 of 126 should be fixed: The error comes only from casting the callback to TFunction, which TypeScript cannot match to the (...args: Parameters<TFunction>) => void that throttleRAF expects. Dropping that cast, typing the callback as (...args: any[]) and passing args[0] with func as TFunction (as withBatchedUpdates already does) should remove the need for the suppression without changing what the code does at run time."}
+{"at":"2026-12-22T22:55:04.398Z","from":"Triage","to":"Fixer","message":"alarm 60 of 126 should be fixed: The comment is wrong: `.buffer` is a standard property of `WebAssembly.Memory`, and the error only appears because `exports.memory` has the broad `ExportValue` union type. Narrowing it with `(harfbuzzJsWasm.memory as WebAssembly.Memory).buffer` is a one-line, type-only change that removes the suppression without affecting run-time behaviour."}
+{"at":"2026-12-22T22:55:58.332Z","from":"Fixer","to":"Doorman","message":"fixing alarm 23 of 126, attempt 1 of 2: please check the diff"}
+{"at":"2026-12-22T22:56:05.802Z","from":"Listener","to":"Fixer","message":"alarm 66 of 126 is silent and can be removed"}
+{"at":"2026-12-22T22:56:12.434Z","from":"Listener","to":"Triage","message":"alarm 67 of 126 is ringing"}
+{"at":"2026-12-22T22:56:19.504Z","from":"Listener","to":"Triage","message":"alarm 68 of 126 is ringing"}
+{"at":"2026-12-22T22:56:57.825Z","from":"Listener","to":"Triage","message":"alarm 69 of 126 is ringing"}
+{"at":"2026-12-22T22:57:04.682Z","from":"Listener","to":"Fixer","message":"alarm 70 of 126 is silent and can be removed"}
+{"at":"2026-12-22T22:57:11.116Z","from":"Listener","to":"Fixer","message":"alarm 71 of 126 is silent and can be removed"}
+{"at":"2026-12-22T22:57:17.890Z","from":"Listener","to":"Triage","message":"alarm 72 of 126 is ringing"}
+{"at":"2026-12-22T22:57:24.434Z","from":"Listener","to":"Triage","message":"alarm 73 of 126 is ringing"}
+{"at":"2026-12-22T22:57:31.264Z","from":"Listener","to":"Triage","message":"alarm 74 of 126 is ringing"}
+{"at":"2026-12-22T22:57:52.743Z","from":"Listener","to":"Triage","message":"alarm 75 of 126 is ringing"}
+{"at":"2026-12-22T22:58:11.182Z","from":"Triage","to":"Fixer","message":"alarm 67 of 126 should be fixed: The suppression only hides a test setup shortcut: assigning to the read-only boundElements, with a binding whose type is inferred as string instead of \"text\". Building the container with those bindings through newElementWith (already imported in this file) and marking the non-existent binding `as const` is a small, type-safe change confined to this test, with no effect on production code."}
+{"at":"2026-12-22T22:59:04.350Z","from":"Triage","to":"Fixer","message":"alarm 72 of 126 should be fixed: The test only needs to swap the element's prototype, and `Object.setPrototypeOf(element, { hello: \"world\" })` does the same thing as assigning the untyped legacy `__proto__` accessor, but type-checks without a suppression. It is a one-line change in the test file that keeps the test's behaviour and touches no production code."}
+{"at":"2026-12-22T22:59:14.840Z","from":"Triage","to":"Fixer","message":"alarm 73 of 126 should be fixed: The suppression only hides use of the untyped legacy `__proto__` accessor in a test assertion. Replacing it with `Object.getPrototypeOf(copy)` checks the same prototype, type-checks without the ignore, and leaves the app's runtime behaviour unchanged."}
+{"at":"2026-12-22T22:59:37.136Z","from":"Triage","to":"Fixer","message":"alarm 75 of 126 should be fixed: The file has only one lone block, at line 421, and it declares nothing: it just wraps two testMovedIndicesSync calls. Removing its braces and the file-wide disable comment resolves the warning, and the same tests are still registered in the same order."}
+{"at":"2026-12-22T23:00:01.754Z","from":"Fixer","to":"Doorman","message":"removing 10 silent alarms (24, 25, 26, 27, 29, 43, 45, 48, 62, 66): please check the diff"}
+{"at":"2026-12-22T23:00:57.016Z","from":"Listener","to":"Fixer","message":"alarm 76 of 126 is silent and can be removed"}
+{"at":"2026-12-22T23:01:17.931Z","from":"Listener","to":"Triage","message":"alarm 77 of 126 is ringing"}
+{"at":"2026-12-22T23:01:38.053Z","from":"Listener","to":"Fixer","message":"alarm 78 of 126 is silent and can be removed"}
+{"at":"2026-12-22T23:01:58.185Z","from":"Listener","to":"Fixer","message":"alarm 79 of 126 is silent and can be removed"}
+{"at":"2026-12-22T23:02:18.527Z","from":"Listener","to":"Triage","message":"alarm 80 of 126 is ringing"}
+{"at":"2026-12-22T23:02:38.874Z","from":"Listener","to":"Fixer","message":"alarm 81 of 126 is silent and can be removed"}
+{"at":"2026-12-22T23:02:58.993Z","from":"Listener","to":"Fixer","message":"alarm 82 of 126 is silent and can be removed"}
+{"at":"2026-12-22T23:03:19.294Z","from":"Listener","to":"Fixer","message":"alarm 83 of 126 is silent and can be removed"}
+{"at":"2026-12-22T23:03:39.095Z","from":"Listener","to":"Triage","message":"alarm 84 of 126 is ringing"}
+{"at":"2026-12-22T23:03:59.091Z","from":"Listener","to":"Triage","message":"alarm 85 of 126 is ringing"}
+{"at":"2026-12-22T23:05:02.448Z","from":"Fixer","to":"Doorman","message":"removing 1 silent alarm (24): please check the diff"}
+{"at":"2026-12-22T23:09:38.413Z","from":"Doorman","to":"Night shift","message":"accepted removed 24 as a61b1e3bd"}
+{"at":"2026-12-22T23:10:20.713Z","from":"Listener","to":"Triage","message":"alarm 86 of 126 is ringing"}
+{"at":"2026-12-22T23:10:40.473Z","from":"Listener","to":"Triage","message":"alarm 87 of 126 is ringing"}
+{"at":"2026-12-22T23:11:00.851Z","from":"Listener","to":"Triage","message":"alarm 88 of 126 is ringing"}
+{"at":"2026-12-22T23:11:53.997Z","from":"Listener","to":"Triage","message":"alarm 90 of 126 is ringing"}
+{"at":"2026-12-22T23:12:20.792Z","from":"Listener","to":"Fixer","message":"alarm 91 of 126 is silent and can be removed"}
+{"at":"2026-12-22T23:12:48.354Z","from":"Listener","to":"Triage","message":"alarm 92 of 126 is ringing"}
+{"at":"2026-12-22T23:13:02.205Z","from":"Listener","to":"Triage","message":"alarm 93 of 126 is ringing"}
+{"at":"2026-12-22T23:13:27.188Z","from":"Listener","to":"Triage","message":"alarm 94 of 126 is ringing"}
+{"at":"2026-12-22T23:13:33.628Z","from":"Listener","to":"Triage","message":"alarm 95 of 126 is ringing"}
+{"at":"2026-12-22T23:13:39.880Z","from":"Listener","to":"Triage","message":"alarm 96 of 126 is ringing"}
+{"at":"2026-12-22T23:15:42.820Z","from":"Fixer","to":"Doorman","message":"removing 1 silent alarm (25): please check the diff"}
+{"at":"2026-12-22T23:20:15.160Z","from":"Doorman","to":"Night shift","message":"accepted removed 25 as 685c96b3a"}
+{"at":"2026-12-22T23:20:52.993Z","from":"Listener","to":"Fixer","message":"alarm 97 of 126 is silent and can be removed"}
+{"at":"2026-12-22T23:21:11.026Z","from":"Listener","to":"Fixer","message":"alarm 98 of 126 is silent and can be removed"}
+{"at":"2026-12-22T23:21:28.588Z","from":"Listener","to":"Fixer","message":"alarm 99 of 126 is silent and can be removed"}
+{"at":"2026-12-22T23:21:46.397Z","from":"Listener","to":"Fixer","message":"alarm 100 of 126 is silent and can be removed"}
+{"at":"2026-12-22T23:22:04.049Z","from":"Listener","to":"Fixer","message":"alarm 101 of 126 is silent and can be removed"}
+{"at":"2026-12-22T23:22:21.730Z","from":"Listener","to":"Fixer","message":"alarm 102 of 126 is silent and can be removed"}
+{"at":"2026-12-22T23:22:39.502Z","from":"Listener","to":"Fixer","message":"alarm 103 of 126 is silent and can be removed"}
+{"at":"2026-12-22T23:22:57.078Z","from":"Listener","to":"Fixer","message":"alarm 104 of 126 is silent and can be removed"}
+{"at":"2026-12-22T23:23:18.263Z","from":"Listener","to":"Triage","message":"alarm 105 of 126 is ringing"}
+{"at":"2026-12-22T23:23:42.896Z","from":"Listener","to":"Fixer","message":"alarm 106 of 126 is silent and can be removed"}
+{"at":"2026-12-22T23:24:18.502Z","from":"Fixer","to":"Doorman","message":"removing 1 silent alarm (26): please check the diff"}
+{"at":"2026-12-22T23:24:32.366Z","from":"Listener","to":"Fixer","message":"alarm 107 of 126 is silent and can be removed"}
+{"at":"2026-12-22T23:24:38.810Z","from":"Listener","to":"Triage","message":"alarm 108 of 126 is ringing"}
+{"at":"2026-12-22T23:25:30.563Z","from":"Listener","to":"Triage","message":"alarm 109 of 126 is ringing"}
+{"at":"2026-12-22T23:25:37.262Z","from":"Listener","to":"Triage","message":"alarm 110 of 126 is ringing"}
+{"at":"2026-12-22T23:25:59.747Z","from":"Listener","to":"Triage","message":"alarm 111 of 126 is ringing"}
+{"at":"2026-12-22T23:26:22.289Z","from":"Listener","to":"Triage","message":"alarm 112 of 126 is ringing"}
+{"at":"2026-12-22T23:26:45.012Z","from":"Listener","to":"Triage","message":"alarm 113 of 126 is ringing"}
+{"at":"2026-12-22T23:27:07.748Z","from":"Listener","to":"Triage","message":"alarm 114 of 126 is ringing"}
+{"at":"2026-12-22T23:27:49.386Z","from":"Listener","to":"Triage","message":"alarm 115 of 126 is ringing"}
+{"at":"2026-12-22T23:28:01.939Z","from":"Listener","to":"Triage","message":"alarm 116 of 126 is ringing"}
+{"at":"2026-12-22T23:28:12.971Z","from":"Triage","to":"Fixer","message":"alarm 26 of 126 should be fixed: The reported failures are only prettier formatting complaints with no type error, so the `@ts-ignore` appears to be stale. Deleting the comment and collapsing the `vi.mock` call to prettier's layout is a small, test-file-only change with no effect on run-time behaviour."}
+{"at":"2026-12-22T23:30:03.817Z","from":"Triage","to":"Fixer","message":"alarm 110 of 126 should be fixed: The mock factory's importOriginal() returns unknown, so typing the call as importOriginal<typeof import(\"../data/filesystem\")>() makes the spread valid and lets the ts-ignore be removed. This is a type-only change in the test file with no effect at run time."}
+{"at":"2026-12-22T23:31:09.143Z","from":"Triage","to":"Fixer","message":"alarm 116 of 126 should be fixed: The local object pickedAttrs is typed Record<string, any> although it also deliberately stores a value under the ORIG_ID symbol. Widening its type to Record<string | symbol, any> describes that correctly and lets the ts-ignore go, with no change to what the code does at run time."}
+{"at":"2026-12-22T23:31:23.789Z","from":"Fixer","to":"Doorman","message":"removing 1 silent alarm (27): please check the diff"}
+{"at":"2026-12-22T23:35:57.628Z","from":"Doorman","to":"Night shift","message":"accepted removed 27 as aac604467"}
+{"at":"2026-12-22T23:36:22.129Z","from":"Listener","to":"Triage","message":"alarm 117 of 126 is ringing"}
+{"at":"2026-12-22T23:36:28.445Z","from":"Listener","to":"Triage","message":"alarm 118 of 126 is ringing"}
+{"at":"2026-12-22T23:37:45.639Z","from":"Listener","to":"Fixer","message":"alarm 119 of 126 is silent and can be removed"}
+{"at":"2026-12-22T23:38:10.934Z","from":"Listener","to":"Fixer","message":"alarm 120 of 126 is silent and can be removed"}
+{"at":"2026-12-22T23:38:18.093Z","from":"Listener","to":"Fixer","message":"alarm 121 of 126 is silent and can be removed"}
+{"at":"2026-12-22T23:38:24.072Z","from":"Listener","to":"Triage","message":"alarm 122 of 126 is ringing"}
+{"at":"2026-12-22T23:38:30.208Z","from":"Listener","to":"Triage","message":"alarm 123 of 126 is ringing"}
+{"at":"2026-12-22T23:38:37.348Z","from":"Listener","to":"Triage","message":"alarm 124 of 126 is ringing"}
+{"at":"2026-12-22T23:39:04.856Z","from":"Listener","to":"Triage","message":"alarm 125 of 126 is ringing"}
+{"at":"2026-12-22T23:39:19.552Z","from":"Triage","to":"Fixer","message":"alarm 117 of 126 should be fixed: The bracket access is there only to get around `pointerType` being a private field of the `Pointer` test helper, so plain dot notation would fail type checking. The test can compare against the existing `mouse` instance instead (`if (pointer === mouse)`), which behaves the same and removes both the private access and the suppression."}
+{"at":"2026-12-22T23:40:31.284Z","from":"Fixer","to":"Doorman","message":"removing 1 silent alarm (29): please check the diff"}
+{"at":"2026-12-22T23:44:49.489Z","from":"Doorman","to":"Night shift","message":"accepted removed 29 as 3f424bf0d"}
+{"at":"2026-12-22T23:45:08.216Z","from":"Fixer","to":"Doorman","message":"removing 1 silent alarm (43): please check the diff"}
+{"at":"2026-12-22T23:49:36.860Z","from":"Doorman","to":"Night shift","message":"accepted removed 43 as 5af70348e"}
+{"at":"2026-12-22T23:49:55.933Z","from":"Fixer","to":"Doorman","message":"removing 1 silent alarm (45): please check the diff"}
+{"at":"2026-12-22T23:54:24.043Z","from":"Doorman","to":"Night shift","message":"accepted removed 45 as 6c94477d6"}
+{"at":"2026-12-22T23:54:41.022Z","from":"Fixer","to":"Doorman","message":"removing 1 silent alarm (48): please check the diff"}
+{"at":"2026-12-22T23:59:07.616Z","from":"Doorman","to":"Night shift","message":"accepted removed 48 as 01ed35254"}
+{"at":"2026-12-22T23:59:24.980Z","from":"Fixer","to":"Doorman","message":"removing 1 silent alarm (62): please check the diff"}
+{"at":"2026-12-23T00:03:57.619Z","from":"Doorman","to":"Night shift","message":"accepted removed 62 as 7dbfa68ce"}
+{"at":"2026-12-23T00:04:15.290Z","from":"Fixer","to":"Doorman","message":"removing 1 silent alarm (66): please check the diff"}
+{"at":"2026-12-23T00:08:25.624Z","from":"Doorman","to":"Night shift","message":"accepted removed 66 as 4ddea4a1b"}
+{"at":"2026-12-23T00:08:52.387Z","from":"Fixer","to":"Doorman","message":"removing 10 silent alarms (70, 71, 76, 78, 79, 81, 82, 83, 91, 97): please check the diff"}
+{"at":"2026-12-23T00:13:21.091Z","from":"Doorman","to":"Night shift","message":"accepted removed 70, 71, 76, 78, 79, 81, 82, 83, 91, 97 as bf8bb4013"}
+{"at":"2026-12-23T00:13:44.434Z","from":"Fixer","to":"Doorman","message":"removing 10 silent alarms (98, 99, 100, 101, 102, 103, 104, 106, 107, 119): please check the diff"}
+{"at":"2026-12-23T00:18:19.499Z","from":"Doorman","to":"Night shift","message":"accepted removed 98, 99, 100, 101, 102, 103, 104, 106, 107, 119 as 3634aa6ba"}
+{"at":"2026-12-23T00:18:38.483Z","from":"Fixer","to":"Doorman","message":"removing 2 silent alarms (120, 121): please check the diff"}
+{"at":"2026-12-23T00:23:07.729Z","from":"Doorman","to":"Night shift","message":"accepted removed 120, 121 as d763ee934"}
+{"at":"2026-12-23T00:23:34.938Z","from":"Fixer","to":"Doorman","message":"fixing alarm 23 of 126, attempt 2 of 2: please check the diff"}
+{"at":"2026-12-23T00:28:10.273Z","from":"Doorman","to":"Night shift","message":"accepted fixed 23 as e46df2f27"}
+{"at":"2026-12-23T00:28:32.750Z","from":"Fixer","to":"Doorman","message":"fixing alarm 26 of 126, attempt 1 of 2: please check the diff"}
+{"at":"2026-12-23T00:32:49.585Z","from":"Doorman","to":"Night shift","message":"accepted fixed 26 as 7aa9dc2aa"}
+{"at":"2026-12-23T00:33:14.014Z","from":"Fixer","to":"Doorman","message":"fixing alarm 46 of 126, attempt 1 of 2: please check the diff"}
+{"at":"2026-12-23T00:33:36.787Z","from":"Fixer","to":"Doorman","message":"fixing alarm 46 of 126, attempt 2 of 2: please check the diff"}
+{"at":"2026-12-23T00:33:59.693Z","from":"Fixer","to":"Doorman","message":"fixing alarm 47 of 126, attempt 1 of 2: please check the diff"}
+{"at":"2026-12-23T00:38:29.049Z","from":"Doorman","to":"Night shift","message":"accepted fixed 47 as c1e5f9ea8"}
+{"at":"2026-12-23T00:39:47.477Z","from":"Fixer","to":"Doorman","message":"fixing alarm 56 of 126, attempt 1 of 2: please check the diff"}
+{"at":"2026-12-23T00:44:32.027Z","from":"Doorman","to":"Night shift","message":"accepted fixed 56 as 7feece762"}
+{"at":"2026-12-23T00:45:24.268Z","from":"Fixer","to":"Doorman","message":"fixing alarm 58 of 126, attempt 1 of 2: please check the diff"}
+{"at":"2026-12-23T00:46:17.955Z","from":"Fixer","to":"Doorman","message":"fixing alarm 58 of 126, attempt 2 of 2: please check the diff"}
+{"at":"2026-12-23T00:46:36.459Z","from":"Fixer","to":"Doorman","message":"fixing alarm 60 of 126, attempt 1 of 2: please check the diff"}
+{"at":"2026-12-23T00:51:33.487Z","from":"Doorman","to":"Night shift","message":"accepted fixed 60 as 1236285da"}
+{"at":"2026-12-23T00:51:59.573Z","from":"Fixer","to":"Doorman","message":"fixing alarm 67 of 126, attempt 1 of 2: please check the diff"}
+{"at":"2026-12-23T00:56:33.302Z","from":"Doorman","to":"Night shift","message":"accepted fixed 67 as 7394bfc43"}
+{"at":"2026-12-23T00:56:55.298Z","from":"Fixer","to":"Doorman","message":"fixing alarm 72 of 126, attempt 1 of 2: please check the diff"}
+{"at":"2026-12-23T01:01:22.175Z","from":"Doorman","to":"Night shift","message":"accepted fixed 72 as 8c461b108"}
+{"at":"2026-12-23T01:01:43.488Z","from":"Fixer","to":"Doorman","message":"fixing alarm 73 of 126, attempt 1 of 2: please check the diff"}
+{"at":"2026-12-23T01:02:12.318Z","from":"Fixer","to":"Doorman","message":"fixing alarm 73 of 126, attempt 2 of 2: please check the diff"}
+{"at":"2026-12-23T01:06:37.936Z","from":"Doorman","to":"Night shift","message":"accepted fixed 73 as 421f3b44a"}
+{"at":"2026-12-23T01:07:02.455Z","from":"Fixer","to":"Doorman","message":"fixing alarm 75 of 126, attempt 1 of 2: please check the diff"}
+{"at":"2026-12-23T01:11:30.781Z","from":"Doorman","to":"Night shift","message":"accepted fixed 75 as 50a0f152f"}
+{"at":"2026-12-23T01:11:50.656Z","from":"Fixer","to":"Doorman","message":"fixing alarm 110 of 126, attempt 1 of 2: please check the diff"}
+{"at":"2026-12-23T01:16:18.988Z","from":"Doorman","to":"Night shift","message":"accepted fixed 110 as 01fa1500b"}
+{"at":"2026-12-23T01:16:43.082Z","from":"Fixer","to":"Doorman","message":"fixing alarm 116 of 126, attempt 1 of 2: please check the diff"}
+{"at":"2026-12-23T01:21:14.452Z","from":"Doorman","to":"Night shift","message":"accepted fixed 116 as 52f788030"}
+{"at":"2026-12-23T01:21:36.572Z","from":"Fixer","to":"Doorman","message":"fixing alarm 117 of 126, attempt 1 of 2: please check the diff"}
+{"at":"2026-12-23T01:26:02.091Z","from":"Doorman","to":"Night shift","message":"accepted fixed 117 as 8a3bb54af"}
+{"at":"2026-12-23T01:34:45.462Z","from":"Clerk","to":"Listener","message":"aamithkishoretj/uptime-kuma: 48 alarms numbered, 17 to try"}
+{"at":"2026-12-23T01:35:31.244Z","from":"Listener","to":"Triage","message":"alarm 1 of 48 is ringing"}
+{"at":"2026-12-23T01:35:33.833Z","from":"Listener","to":"Triage","message":"alarm 2 of 48 is ringing"}
+{"at":"2026-12-23T01:35:36.887Z","from":"Listener","to":"Triage","message":"alarm 12 of 48 is ringing"}
+{"at":"2026-12-23T01:35:39.556Z","from":"Listener","to":"Triage","message":"alarm 15 of 48 is ringing"}
+{"at":"2026-12-23T01:35:42.235Z","from":"Listener","to":"Triage","message":"alarm 16 of 48 is ringing"}
+{"at":"2026-12-23T01:35:44.943Z","from":"Listener","to":"Triage","message":"alarm 17 of 48 is ringing"}
+{"at":"2026-12-23T01:35:47.676Z","from":"Listener","to":"Triage","message":"alarm 20 of 48 is ringing"}
+{"at":"2026-12-23T01:35:50.416Z","from":"Listener","to":"Triage","message":"alarm 21 of 48 is ringing"}
+{"at":"2026-12-23T01:35:53.244Z","from":"Listener","to":"Triage","message":"alarm 22 of 48 is ringing"}
+{"at":"2026-12-23T01:35:56.149Z","from":"Listener","to":"Triage","message":"alarm 23 of 48 is ringing"}
+{"at":"2026-12-23T01:36:38.424Z","from":"Triage","to":"Fixer","message":"alarm 15 of 48 should be fixed: Wrapping the http/https case body in braces scopes HttpCookieProxyAgent and HttpsCookieProxyAgent to that case, which resolves the warning and makes both suppressions in the block unnecessary. It is a change of a few lines with no effect at run time, because httpAgent and httpsAgent are declared outside the switch."}
+{"at":"2026-12-23T01:36:50.518Z","from":"Triage","to":"Fixer","message":"alarm 16 of 48 should be fixed: Wrapping the http/https case body in braces scopes both const declarations to that case, so its two no-case-declarations suppressions can be removed. It is a change of a few lines with no effect at run time, because any use of these constants from another case would already throw."}
+{"at":"2026-12-23T01:37:00.443Z","from":"Triage","to":"Fixer","message":"alarm 17 of 48 should be fixed: SocksCookieProxyAgent is used only inside the socks case, so wrapping that case body in braces gives the declaration its own block scope and makes the suppression unnecessary. It is a tiny change that does not alter run-time behaviour, because the agent values are assigned to variables declared outside the switch."}
+{"at":"2026-12-23T01:37:30.620Z","from":"Triage","to":"Fixer","message":"alarm 22 of 48 should be fixed: chartPeriodHrs is always a string: it defaults to \"0\", created() converts any stored value with toString(), and the dropdown assigns object keys, which are strings. Changing the comparison to === \"0\" is therefore a safe one-line change with no effect at run time, and it matches the strict check chartData() already uses."}
+{"at":"2026-12-23T01:38:00.416Z","from":"Fixer","to":"Doorman","message":"fixing alarm 15 of 48, attempt 1 of 2: please check the diff"}
+{"at":"2026-12-23T01:38:05.120Z","from":"Listener","to":"Triage","message":"alarm 24 of 48 is ringing"}
+{"at":"2026-12-23T01:38:08.892Z","from":"Listener","to":"Triage","message":"alarm 25 of 48 is ringing"}
+{"at":"2026-12-23T01:38:14.578Z","from":"Listener","to":"Triage","message":"alarm 26 of 48 is ringing"}
+{"at":"2026-12-23T01:38:20.321Z","from":"Listener","to":"Triage","message":"alarm 27 of 48 is ringing"}
+{"at":"2026-12-23T01:38:26.008Z","from":"Listener","to":"Triage","message":"alarm 28 of 48 is ringing"}
+{"at":"2026-12-23T01:38:31.565Z","from":"Listener","to":"Triage","message":"alarm 29 of 48 is ringing"}
+{"at":"2026-12-23T01:38:37.106Z","from":"Listener","to":"Triage","message":"alarm 30 of 48 is ringing"}
+{"at":"2026-12-23T01:39:52.282Z","from":"Triage","to":"Fixer","message":"alarm 30 of 48 should be fixed: The auto-refresh interval stored in feedInterval is never cleared, so after leaving the status page it keeps requesting heartbeats and overwriting the shared $root.heartbeatList. A small beforeUnmount hook that clears feedInterval and the updateCountdown timer fixes this and makes the suppression unnecessary, and a unit test with fake timers can check that polling stops after unmount."}
+{"at":"2026-12-23T01:40:11.290Z","from":"Fixer","to":"Doorman","message":"fixing alarm 15 of 48, attempt 2 of 2: please check the diff"}
+{"at":"2026-12-23T01:40:34.103Z","from":"Fixer","to":"Doorman","message":"fixing alarm 16 of 48, attempt 1 of 2: please check the diff"}
+{"at":"2026-12-23T01:40:59.435Z","from":"Fixer","to":"Doorman","message":"fixing alarm 16 of 48, attempt 2 of 2: please check the diff"}
+{"at":"2026-12-23T01:41:16.416Z","from":"Fixer","to":"Doorman","message":"fixing alarm 17 of 48, attempt 1 of 2: please check the diff"}
+{"at":"2026-12-23T01:41:33.203Z","from":"Fixer","to":"Doorman","message":"fixing alarm 17 of 48, attempt 2 of 2: please check the diff"}
+{"at":"2026-12-23T01:41:50.123Z","from":"Fixer","to":"Doorman","message":"fixing alarm 22 of 48, attempt 1 of 2: please check the diff"}
+{"at":"2026-12-23T01:42:11.478Z","from":"Fixer","to":"Doorman","message":"fixing alarm 22 of 48, attempt 2 of 2: please check the diff"}
+{"at":"2026-12-23T01:43:05.667Z","from":"Fixer","to":"Doorman","message":"fixing alarm 30 of 48, attempt 1 of 2: please check the diff"}
+{"at":"2026-12-23T01:46:41.018Z","from":"Doorman","to":"Night shift","message":"accepted fixed 30 as d6011f026"}

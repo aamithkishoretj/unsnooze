@@ -93,6 +93,14 @@ The logs and reports of real runs are meant to be committed. `state.json` and sa
 | Run | What it was | Result |
 |---|---|---|
 | [20261223-014917](runs/20261223-014917/morning-report.md) | **A rehearsal, not a full night:** 22 minutes, limited to 6 of Excalidraw's 126 alarms, with the process killed once on purpose | 2 suppressions replaced by proper types, 4 left snoozed, no bugs fixed |
+| [20261223-034221](runs/20261223-034221/morning-report.md) | **The 6-hour unattended run:** 6 h 10 min on both forks, started by a timer at 03:42 | 174 alarms: 31 switched off, 1 bug fixed, 15 replaced by proper types, 127 left snoozed. The doorman turned away 20 attempts |
+
+The 6-hour run's files are committed exactly as it wrote them: [log](runs/20261223-034221/night-shift.log), [handoffs](runs/20261223-034221/handoffs.jsonl), and the report as [Markdown](runs/20261223-034221/morning-report.md) and [HTML](runs/20261223-034221/morning-report.html). What to know when reading them:
+
+- **SonarQube had not analyzed the projects during the run.** No quality gate was checked, and both pull requests stayed drafts.
+- **Uptime Kuma's setup had help.** Its `better-sqlite3` module had been built for the wrong Node.js version and was rebuilt by hand before the run. unsnooze has since been fixed to install it correctly itself.
+- **Only 17 of Uptime Kuma's 48 alarms could be tried.** The report gives the reason for each of the others.
+- **The last 2.5 hours were duty rounds.** The alarms were done by 07:16. After that, the crew looked for new SonarQube results and failed calls every 15 minutes.
 
 ## When things go wrong
 
