@@ -32,7 +32,7 @@ You need Node.js 22.18 or newer, git with a name and email set, the [GitHub CLI]
 2. Sign in: `gh auth login`, `gh auth setup-git`, and Tirion with your Claude plan.
 3. Turn off extra usage in your Claude account. unsnooze treats any response billed past the plan as a limit, but it only learns about it after the response.
 4. Fork each target, import it in SonarQube Cloud with Automatic Analysis on, and let the first analysis finish.
-5. List the targets in `unsnooze.config.json`. Commands are argument arrays, and `node` in a target points to another Node.js when it needs one. That Node.js then comes first on PATH for the target's install and checks.
+5. List the targets in `unsnooze.config.json`. Another file given with `--config` must be in the folder you start unsnooze from, or below it. Commands are argument arrays, and `node` in a target points to another Node.js when it needs one. That Node.js then comes first on PATH for the target's install and checks.
 6. Get Node.js 26 for Uptime Kuma, which needs 26.2 or newer. It is not in this repo, so a fresh clone has to download it. To skip this step, leave Uptime Kuma out with `--only aamithkishoretj/excalidraw`.
 
    Windows, in PowerShell from the repo's folder:

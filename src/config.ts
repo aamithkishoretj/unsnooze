@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, resolve, sep } from "node:path";
 import { assertOwnedRepo } from "./owner-guard.ts";
 
 export interface TestCheck {
@@ -97,8 +97,12 @@ export function parseConfig(text: string, baseDir: string): Config {
   };
 }
 
+/** Reads a config file, but only from the folder unsnooze was started in or a folder below it. */
 export function loadConfig(path: string): Config {
-  return parseConfig(readFileSync(path, "utf8"), dirname(resolve(path)));
+  const allowed = process.cwd() + sep;
+  const full = resolve(allowed, path);
+  if (!full.startsWith(allowed)) return fail(`refused ${JSON.stringify(path)}: the file must be inside the folder unsnooze is started from`);
+  return parseConfig(readFileSync(full, "utf8"), dirname(full));
 }
 
 function npmCli(node: string): string {

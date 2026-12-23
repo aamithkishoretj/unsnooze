@@ -1,6 +1,7 @@
 import { spawn } from "node:child_process";
+import { once } from "node:events";
 import { existsSync, readFileSync } from "node:fs";
-import { basename, dirname, join, resolve } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
@@ -27,7 +28,7 @@ const USAGE = `unsnooze: an overnight crew for suppressed warnings
   node src/cli.ts report   write the morning report of the newest run again
 
 Options
-  --config <file>      default: unsnooze.config.json
+  --config <file>      a file in this folder or below it; default: unsnooze.config.json
   --hours <number>     how long a new run may take
   --only <owner/repo>  work on this target only
   --max-alarms <n>     try only this many alarms per target, for a rehearsal
@@ -59,16 +60,25 @@ function toolsFor(config: Config, sampleOrigin: string | undefined): Tools {
   };
 }
 
-function readRunConfig(runDir: string): Config {
-  return parseConfig(readFileSync(join(runDir, "config.json"), "utf8"), runDir);
+/**
+ * Waits for the supervisor to name the run folder. It is not a command-line argument, so nobody can
+ * point the worker at another folder, or start it without the lock its supervisor holds.
+ */
+async function assignedRunDir(): Promise<string> {
+  if (process.send === undefined) throw new Error("work is started by unsnooze itself; use run");
+  const [runDir] = (await once(process, "message")) as unknown[];
+  if (typeof runDir !== "string") throw new Error("the supervisor named no run");
+  return runDir;
 }
 
 /** Works one run to its end. Runs in its own process so a crash leaves the supervisor standing. */
-async function work(runDir: string): Promise<void> {
+async function work(): Promise<void> {
   // Without its supervisor nobody holds the lock, so the worker must not go on.
   process.on("disconnect", () => process.exit(1));
-  const config = readRunConfig(runDir);
-  const store = RunStore.open(dirname(runDir), basename(runDir));
+  const assigned = await assignedRunDir();
+  const store = RunStore.open(dirname(assigned), basename(assigned));
+  const runDir = store.dir;
+  const config = parseConfig(readFileSync(join(runDir, "config.json"), "utf8"), runDir);
   const log = new NightLog(runDir);
   const isSample = config.targets.every((target) => target.repo === SAMPLE_REPO);
   const origin = isSample ? await createSampleOrigin(dirname(config.workDir)) : undefined;
@@ -88,11 +98,13 @@ async function work(runDir: string): Promise<void> {
 
 function startWorker(runDir: string): Promise<number> {
   return new Promise((done, reject) => {
-    const child = spawn(process.execPath, ["--disable-warning=ExperimentalWarning", SELF, "work", runDir], {
+    const child = spawn(process.execPath, ["--disable-warning=ExperimentalWarning", SELF, "work"], {
       stdio: ["ignore", "inherit", "inherit", "ipc"],
     });
     child.once("error", reject);
     child.once("exit", (code) => done(code ?? 1));
+    // A worker that is already gone cannot be told. Its exit code says enough.
+    child.send(runDir, () => undefined);
   });
 }
 
@@ -181,9 +193,9 @@ async function main(): Promise<number> {
       help: { type: "boolean", short: "h", default: false },
     },
   });
-  const [command, argument] = positionals;
-  if (command === "work" && argument !== undefined) {
-    await work(resolve(argument));
+  const [command] = positionals;
+  if (command === "work") {
+    await work();
     return 0;
   }
   if (values.help || command === undefined) {
